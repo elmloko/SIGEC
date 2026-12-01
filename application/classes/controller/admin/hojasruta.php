@@ -141,12 +141,15 @@ class Controller_Admin_Hojasruta extends Controller_AdminTemplate
         }
 
         if (isset($_POST['editar'])) {
-            $nur_original = $documento->nur;
+            $nur_original = trim((string) $documento->nur);
             $nuevo_nur = trim($_POST['nur']);
             $nuevo_codigo = trim($_POST['codigo']);
             $nueva_fecha = trim($_POST['fecha_creacion']);
 
-            if ($nuevo_nur === '') {
+            if ($nur_original === '' AND $nuevo_nur !== '') {
+                // la cascada usa WHERE nur = '' y tocaria todos los registros sin hoja de ruta
+                $error['Error'] = 'Este documento no tiene hoja de ruta: no se le puede asignar un número desde aquí.';
+            } elseif ($nuevo_nur === '' AND $nur_original !== '') {
                 $error['Error'] = 'El número de hoja de ruta no puede quedar vacío.';
             } elseif ($nuevo_codigo === '') {
                 $error['Error'] = 'El código del documento no puede quedar vacío.';

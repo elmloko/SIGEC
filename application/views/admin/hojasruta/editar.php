@@ -500,7 +500,10 @@ $tiene_hr = trim($documento->nur) !== '';
         <div class="he-campos">
             <div class="he-campo">
                 <label for="he-nur">Número de hoja de ruta</label>
-                <input type="text" name="nur" id="he-nur" class="mono" value="<?php echo $h($documento->nur); ?>">
+                <input type="text" name="nur" id="he-nur" class="mono" value="<?php echo $h($documento->nur); ?>"<?php if (!$tiene_hr): ?> readonly placeholder="Sin hoja de ruta"<?php endif; ?>>
+                <?php if (!$tiene_hr): ?>
+                    <div class="he-ayuda">Este documento no tiene hoja de ruta asignada.</div>
+                <?php endif; ?>
             </div>
             <div class="he-campo">
                 <label for="he-codigo">Código del documento</label>
