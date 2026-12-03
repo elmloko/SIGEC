@@ -162,7 +162,13 @@ $iniciales = function ($nombre) {
         <div class="gd-anexos">
             <div>
                 <label for="adjuntos">Adjunto</label>
-                <?php echo Form::input('adjuntos', 'Folder', array('id' => 'adjuntos', 'title' => 'Ejemplo: Lo citado')); ?>
+                <!-- lista de sugerencias: se elige una o se escribe otra -->
+                <?php echo Form::input('adjuntos', 'Folder', array('id' => 'adjuntos', 'list' => 'adjuntos-opciones', 'autocomplete' => 'off', 'placeholder' => 'Elija o escriba', 'title' => 'Elija una opción o escriba otra')); ?>
+                <datalist id="adjuntos-opciones">
+                    <?php foreach (array('Folder', 'Archivador', 'Copia', 'CD', 'DVD', 'Memoria USB', 'Anillado', 'Sobre cerrado', 'Lo citado', 'Ninguno') as $op): ?>
+                        <option value="<?php echo $op; ?>"></option>
+                    <?php endforeach; ?>
+                </datalist>
             </div>
             <div>
                 <label for="hojas">Hojas <span class="gd-req">*</span></label>

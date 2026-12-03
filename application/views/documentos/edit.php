@@ -22,7 +22,8 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
 <script type="text/javascript">
     $(function () {
         // recien generado con hoja de ruta: descarga la plantilla Word sin salir de la pagina
-        if (/[?&]word=1(&|$)/.test(window.location.search)) {
+        // tambien despues de "Guardar cambios": baja el Word ya con lo editado
+        if (/[?&]word=1(&|$)/.test(window.location.search) || <?php echo isset($mensajes['Modificado!']) ? 'true' : 'false'; ?>) {
             $('<iframe style="display:none"></iframe>').attr('src', '/plantilla/word/<?php echo (int) $documento->id; ?>').appendTo('body');
             if (window.history.replaceState) {
                 // quitar el parametro para que al recargar no se descargue otra vez
@@ -749,11 +750,17 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
             <div class="gd-anexos">
                 <div>
                     <label for="adjuntos">Adjunto</label>
-                    <?php echo Form::input('adjuntos', $documento->adjuntos, array('id' => 'adjuntos', 'title' => 'Ejemplo: Lo citado')); ?>
+                    <!-- lista de sugerencias: se elige una o se escribe otra -->
+                    <?php echo Form::input('adjuntos', $documento->adjuntos, array('id' => 'adjuntos', 'list' => 'adjuntos-opciones', 'autocomplete' => 'off', 'placeholder' => 'Elija o escriba', 'title' => 'Elija una opción o escriba otra')); ?>
+                    <datalist id="adjuntos-opciones">
+                        <?php foreach (array('Folder', 'Archivador', 'Copia', 'CD', 'DVD', 'Memoria USB', 'Anillado', 'Sobre cerrado', 'Lo citado', 'Ninguno') as $op): ?>
+                            <option value="<?php echo $op; ?>"></option>
+                        <?php endforeach; ?>
+                    </datalist>
                 </div>
                 <div>
                     <label for="hojas">Hojas <span class="gd-req">*</span></label>
-                    <?php echo Form::input('hojas', $documento->hojas, array('id' => 'hojas', 'class' => 'required', 'title' => 'La casilla está vacía o ingrese número > 0', 'type' => 'number', 'min' => '1')); ?>
+                    <?php echo Form::input('hojas', (int) $documento->hojas > 0 ? $documento->hojas : 1, array('id' => 'hojas', 'class' => 'required', 'title' => 'La casilla está vacía o ingrese número > 0', 'type' => 'number', 'min' => '1')); ?>
                 </div>
                 <div>
                     <label for="copias">Con copia a</label>
@@ -767,8 +774,6 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
 
             <div class="gd-acciones">
                 <span class="gd-izq">
-                    <a href="/plantilla/word/<?php echo $documento->id; ?>" target="_blank" class="btn btn-sm btn-default-bright"
-                       title="Descargar la plantilla en Word para redactar el contenido"><i class="fa fa-file-word-o"></i> Plantilla Word</a>
                     <span id="gd-sin-guardar"><i class="fa fa-exclamation-circle"></i> Cambios sin guardar</span>
                 </span>
                 <?php if ($bloqueado): ?>
@@ -815,6 +820,8 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                     <?php endif; ?>
                     <?php if ($bloqueado): ?>
                         <div class="arch-bloqueado"><i class="fa fa-lock"></i> El destinatario ya recibió estos archivos: no se pueden cambiar.</div>
+                        <a href="/plantilla/word/<?php echo $documento->id; ?>" target="_blank" class="btn btn-default-bright btn-block"
+                           title="Descargar la plantilla en Word" style="margin-top:8px"><i class="fa fa-file-word-o"></i> Plantilla Word</a>
                     <?php else: ?>
                     <form method="post" enctype="multipart/form-data" action="" id="arch-form"
                           onsubmit="return validarTipoDeArchivoASubir()">
@@ -827,6 +834,8 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                             <span class="arch-zona-archivo" id="arch-zona-archivo"></span>
                         </label>
                         <input type="hidden" name="id_doc" value="<?php echo $documento->id; ?>"/>
+                        <a href="/plantilla/word/<?php echo $documento->id; ?>" target="_blank" class="btn btn-default-bright btn-block"
+                           title="Descargar la plantilla en Word para redactar el contenido" style="margin-bottom:8px"><i class="fa fa-file-word-o"></i> Plantilla Word</a>
                         <button type="submit" name="adjuntar" value="1" class="btn btn-primary btn-block arch-subir" id="arch-subir" disabled>
                             <i class="fa fa-upload"></i> Subir archivo
                         </button>
