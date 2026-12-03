@@ -31,6 +31,19 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
             }
         }
 
+        // ajusta el formulario y la columna derecha al alto de la ventana (solo pantallas grandes, ver CSS)
+        function ajustarAlto() {
+            var $fila = $('#frm-editar').closest('.row');
+            if (!$fila.length || window.innerWidth < 1200) {
+                document.documentElement.style.removeProperty('--gd-alto');
+                return;
+            }
+            var alto = window.innerHeight - $fila.offset().top - 16;
+            document.documentElement.style.setProperty('--gd-alto', Math.max(alto, 480) + 'px');
+        }
+        ajustarAlto();
+        $(window).on('load resize', ajustarAlto); // en load: el encabezado ya tiene su alto final
+
         // el plugin redactor ya no se carga en esta pagina; sin esta verificacion el error detenia el resto de los scripts
         if ($.fn.redactor) {
             $('#descripcion').redactor({lang: 'es', css: 'docstyle.css'});
@@ -484,6 +497,159 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
             margin: 8px;
         }
     }
+
+    /* boton de la plantilla: azul de Word */
+    .archivos-digitales .arch-word {
+        margin: 0 0 8px;
+        background: #2B579A;
+        border: 1px solid #2B579A;
+        color: #fff;
+        font-weight: 600;
+    }
+    .archivos-digitales .arch-word .fa {
+        margin-right: 4px;
+    }
+    .archivos-digitales .arch-word:hover,
+    .archivos-digitales .arch-word:focus {
+        background: #1E3F73;
+        border-color: #1E3F73;
+        color: #fff;
+    }
+    .archivos-digitales .arch-bloqueado + .arch-word {
+        margin-top: -4px;
+    }
+
+    /* pantalla grande: todo entra sin scroll de pagina; lo largo se desplaza dentro de su recuadro.
+       La altura disponible (--gd-alto) la calcula el script segun donde empieza el contenido */
+    @media (min-width: 1200px) {
+        #frm-editar {
+            display: flex;
+            flex-direction: column;
+            max-height: var(--gd-alto, none);
+            margin-bottom: 0;
+        }
+        #frm-editar .gd-cab {
+            padding: 10px 18px;
+            gap: 10px;
+        }
+        #frm-editar .gd-cab-icono {
+            flex-basis: 38px;
+            height: 38px;
+            font-size: 17px;
+        }
+        #frm-editar .gd-cab h2 {
+            font-size: 18px;
+        }
+        #frm-editar .gd-mensaje,
+        #frm-editar .gd-aviso {
+            margin: 8px 18px 0;
+            padding: 7px 12px;
+        }
+        #frm-editar .gd-pasos {
+            flex: 0 0 auto;
+            margin: 8px 18px 0;
+        }
+        #frm-editar .gd-paso {
+            padding: 5px 12px;
+        }
+        #frm-editar .gd-paso-num {
+            flex-basis: 22px;
+            height: 22px;
+        }
+        #frm-editar .gd-hoja {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            margin: 8px 18px 0;
+            padding: 2px 18px 4px;
+        }
+        #frm-editar .gd-fila {
+            padding: 6px 8px;
+        }
+        #frm-editar .gd-etiqueta {
+            padding-top: 7px;
+        }
+        #frm-editar .gd-hoja input[type=text],
+        #frm-editar .gd-hoja select,
+        #frm-editar .gd-cab select,
+        #frm-editar .gd-anexos input {
+            height: 34px;
+            padding: 6px 10px;
+        }
+        #frm-editar .gd-hoja textarea {
+            min-height: 52px;
+            padding: 6px 10px;
+        }
+        #frm-editar .gd-anexos {
+            flex: 0 0 auto;
+            margin: 8px 18px 10px;
+        }
+        #frm-editar .gd-acciones {
+            flex: 0 0 auto;
+            padding: 9px 18px;
+        }
+
+        /* columna derecha: archivos arriba, la libreta ocupa lo que sobra */
+        .gd-lateral {
+            display: flex;
+            flex-direction: column;
+            height: var(--gd-alto, auto);
+        }
+        .gd-lateral:before,
+        .gd-lateral:after {
+            display: none;
+        }
+        .gd-lateral .archivos-digitales {
+            flex: 0 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 10px;
+        }
+        .gd-lateral .archivos-digitales .card-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+        .gd-lateral .arch-zona {
+            padding: 8px 10px;
+        }
+        .gd-lateral .arch-zona-icono {
+            display: inline-block;
+            font-size: 18px;
+            margin: 0 6px 0 0;
+            vertical-align: middle;
+        }
+        .gd-lateral .arch-zona-texto {
+            display: inline;
+        }
+        .gd-lateral .arch-subir {
+            margin-bottom: 10px;
+        }
+        .gd-lateral .arch-vacio {
+            padding: 4px 0 0;
+        }
+        .gd-lateral .arch-vacio .fa {
+            font-size: 20px;
+        }
+        .gd-lateral .gd-libreta-edit {
+            flex: 1 1 0;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 0;
+        }
+        .gd-lateral .gd-libreta-cab {
+            padding: 10px 14px;
+        }
+        .gd-lateral .gd-libreta-edit div#vias {
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: none;
+        }
+    }
 </style>
 <script type="text/javascript">
     // Archivos Digitales: arrastrar y soltar, vista previa y confirmacion al eliminar
@@ -807,7 +973,7 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
         </form>
     </div>
     <div class="col-lg-4">
-        <div class="row">
+        <div class="row gd-lateral">
             <div class="card card-underline archivos-digitales">
                 <div class="card-head">
                     <header><i class="fa fa-paperclip"></i> Archivos Digitales
@@ -820,8 +986,8 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                     <?php endif; ?>
                     <?php if ($bloqueado): ?>
                         <div class="arch-bloqueado"><i class="fa fa-lock"></i> El destinatario ya recibió estos archivos: no se pueden cambiar.</div>
-                        <a href="/plantilla/word/<?php echo $documento->id; ?>" target="_blank" class="btn btn-default-bright btn-block"
-                           title="Descargar la plantilla en Word" style="margin-top:8px"><i class="fa fa-file-word-o"></i> Plantilla Word</a>
+                        <a href="/plantilla/word/<?php echo $documento->id; ?>" target="_blank" class="btn btn-block arch-word"
+                           title="Descargar la plantilla en Word"><i class="fa fa-file-word-o"></i> Plantilla Word</a>
                     <?php else: ?>
                     <form method="post" enctype="multipart/form-data" action="" id="arch-form"
                           onsubmit="return validarTipoDeArchivoASubir()">
@@ -834,8 +1000,8 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                             <span class="arch-zona-archivo" id="arch-zona-archivo"></span>
                         </label>
                         <input type="hidden" name="id_doc" value="<?php echo $documento->id; ?>"/>
-                        <a href="/plantilla/word/<?php echo $documento->id; ?>" target="_blank" class="btn btn-default-bright btn-block"
-                           title="Descargar la plantilla en Word para redactar el contenido" style="margin-bottom:8px"><i class="fa fa-file-word-o"></i> Plantilla Word</a>
+                        <a href="/plantilla/word/<?php echo $documento->id; ?>" target="_blank" class="btn btn-block arch-word"
+                           title="Descargar la plantilla en Word para redactar el contenido"><i class="fa fa-file-word-o"></i> Plantilla Word</a>
                         <button type="submit" name="adjuntar" value="1" class="btn btn-primary btn-block arch-subir" id="arch-subir" disabled>
                             <i class="fa fa-upload"></i> Subir archivo
                         </button>
