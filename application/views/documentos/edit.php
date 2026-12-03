@@ -504,12 +504,12 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
         }
     }
 
-    /* boton de la plantilla: azul de Word */
+    /* boton de la plantilla: amarillo institucional */
     .archivos-digitales .arch-word {
         margin: 0 0 8px;
-        background: #2B579A;
-        border: 1px solid #2B579A;
-        color: #fff;
+        background: var(--correos-amarillo, #FECB34);
+        border: 1px solid var(--correos-amarillo, #FECB34);
+        color: var(--correos-azul-oscuro, #123E73);
         font-weight: 600;
     }
     .archivos-digitales .arch-word .fa {
@@ -517,9 +517,9 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
     }
     .archivos-digitales .arch-word:hover,
     .archivos-digitales .arch-word:focus {
-        background: #1E3F73;
-        border-color: #1E3F73;
-        color: #fff;
+        background: #F2B800;
+        border-color: #F2B800;
+        color: var(--correos-azul-oscuro, #123E73);
     }
     .archivos-digitales .arch-bloqueado + .arch-word {
         margin-top: -4px;
