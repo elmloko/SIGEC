@@ -38,8 +38,14 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                 document.documentElement.style.removeProperty('--gd-alto');
                 return;
             }
-            var alto = window.innerHeight - $fila.offset().top - 16;
-            document.documentElement.style.setProperty('--gd-alto', Math.max(alto, 480) + 'px');
+            var raiz = document.documentElement;
+            var alto = Math.max(window.innerHeight - $fila.offset().top - 16, 420);
+            raiz.style.setProperty('--gd-alto', alto + 'px');
+            // si debajo hay algo mas (pie de pagina, margenes del tema) y aun sobra scroll, se descuenta
+            var sobra = raiz.scrollHeight - window.innerHeight;
+            if (sobra > 0) {
+                raiz.style.setProperty('--gd-alto', Math.max(alto - sobra, 420) + 'px');
+            }
         }
         ajustarAlto();
         $(window).on('load resize', ajustarAlto); // en load: el encabezado ya tiene su alto final
@@ -522,11 +528,37 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
     /* pantalla grande: todo entra sin scroll de pagina; lo largo se desplaza dentro de su recuadro.
        La altura disponible (--gd-alto) la calcula el script segun donde empieza el contenido */
     @media (min-width: 1200px) {
+        /* columna: la hoja se estira hasta el fondo; anexos + botones comparten la ultima franja */
         #frm-editar {
             display: flex;
             flex-direction: column;
-            max-height: var(--gd-alto, none);
+            height: var(--gd-alto, auto);
             margin-bottom: 0;
+        }
+        #frm-editar > * {
+            flex: 0 0 auto;
+        }
+        #frm-editar .gd-pie {
+            display: flex;
+            align-items: flex-end;
+            border-top: 1px solid #EEF2F7;
+            background: #FAFBFC;
+            border-radius: 0 0 12px 12px;
+        }
+        #frm-editar .gd-pie .gd-anexos {
+            flex: 1 1 auto;
+            min-width: 0;
+            margin: 0;
+            padding: 8px 6px 9px 18px;
+        }
+        #frm-editar .gd-pie .gd-acciones {
+            flex: 0 0 auto;
+            border-top: 0;
+            background: none;
+        }
+        #frm-editar .gd-anexos label {
+            margin-bottom: 2px;
+            font-size: 10px;
         }
         #frm-editar .gd-cab {
             padding: 10px 18px;
@@ -550,18 +582,67 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
             margin: 8px 18px 0;
         }
         #frm-editar .gd-paso {
-            padding: 5px 12px;
+            padding: 4px 12px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+        #frm-editar .gd-paso > span:last-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        /* titulo y detalle del paso en una sola linea */
+        #frm-editar .gd-paso b {
+            display: inline;
+            font-size: 12px;
+            margin-right: 4px;
         }
         #frm-editar .gd-paso-num {
-            flex-basis: 22px;
-            height: 22px;
+            flex-basis: 20px;
+            height: 20px;
+            font-size: 10px;
         }
+        /* la hoja llena el alto que sobra y el campo REF crece con ella;
+           solo si la pantalla es demasiado baja aparece el scroll dentro */
         #frm-editar .gd-hoja {
             flex: 1 1 auto;
             min-height: 0;
             overflow-y: auto;
-            margin: 8px 18px 0;
+            display: flex;
+            flex-direction: column;
+            margin: 8px 18px 8px;
             padding: 2px 18px 4px;
+        }
+        #frm-editar .gd-hoja > .gd-fila {
+            flex: 0 0 auto;
+        }
+        #frm-editar .gd-hoja > .gd-fila:last-child {
+            flex: 1 1 auto;
+            align-items: stretch;
+        }
+        #frm-editar .gd-hoja > .gd-fila:last-child > div:last-child {
+            display: flex;
+            flex-direction: column;
+        }
+        #frm-editar .gd-hoja > .gd-fila:last-child textarea {
+            flex: 1 1 auto;
+            resize: none;
+        }
+        #frm-editar .gd-ayuda {
+            margin-top: 1px;
+            line-height: 1.3;
+        }
+        #frm-editar .gd-remitente {
+            min-height: 32px;
+        }
+        #frm-editar .gd-remitente .gd-avatar {
+            flex-basis: 30px;
+            width: 30px;
+            height: 30px;
+            font-size: 11px;
+        }
+        #frm-editar .gd-remitente b {
+            display: inline;
+            margin-right: 6px;
         }
         #frm-editar .gd-fila {
             padding: 6px 8px;
@@ -577,16 +658,11 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
             padding: 6px 10px;
         }
         #frm-editar .gd-hoja textarea {
-            min-height: 52px;
+            min-height: 44px;
             padding: 6px 10px;
         }
-        #frm-editar .gd-anexos {
-            flex: 0 0 auto;
-            margin: 8px 18px 10px;
-        }
         #frm-editar .gd-acciones {
-            flex: 0 0 auto;
-            padding: 9px 18px;
+            padding: 9px 18px 9px 6px;
         }
 
         /* columna derecha: archivos arriba, la libreta ocupa lo que sobra */
@@ -912,6 +988,8 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                 </div>
             </div>
 
+            <!-- pie: anexos y botones (en pantalla grande van en la misma franja) -->
+            <div class="gd-pie">
             <!-- anexos -->
             <div class="gd-anexos">
                 <div>
@@ -970,6 +1048,7 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                     <?php endif; ?>
                 <?php endif; ?>
             </div>
+            </div><!-- /gd-pie -->
         </form>
     </div>
     <div class="col-lg-4">
