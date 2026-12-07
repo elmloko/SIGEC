@@ -1037,12 +1037,69 @@ body {
     #header.cb-header .cb-buscar kbd {
         display: none;
     }
-    #header.cb-header .cb-buscar input,
-    #header.cb-header .cb-buscar input:focus {
-        width: 150px;
+    /* la busqueda ocupa lo que sobra en la fila en vez de un ancho fijo que desborda */
+    #header.cb-header .headerbar-left {
+        flex: 0 1 auto;
     }
     #header.cb-header .headerbar-right {
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: flex-end;
         gap: 6px;
         padding-right: 8px;
+    }
+    #header.cb-header .cb-buscar {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 260px;
+    }
+    #header.cb-header .cb-buscar input,
+    #header.cb-header .cb-buscar input:focus {
+        width: 100%;
+        padding-right: 12px;
+    }
+    #header.cb-header .cb-toggle {
+        margin-left: 4px;
+    }
+    #header.cb-header .cb-marca > a {
+        padding-right: 8px;
+    }
+}
+/* celular angosto: la marca se oculta para dejar sitio a la busqueda (el menu ya muestra el logo) */
+@media (max-width: 479px) {
+    #header.cb-header .cb-marca {
+        display: none;
+    }
+}
+
+/* ===== menu lateral en pantallas chicas y medianas =====
+   Cuando el menu se abre encima del contenido, el resto se oscurece y un toque fuera lo cierra
+   (el tema solo lo cerraba al pasar el mouse, cosa que en pantallas tactiles no ocurre). */
+@media (max-width: 1199px) {
+    body.menubar-visible #menubar {
+        box-shadow: 0 0 0 100vmax rgba(18, 35, 60, 0.45);
+    }
+}
+@media (min-width: 1200px) {
+    /* en escritorio solo cuando el menu no esta fijo: si esta fijo no tapa nada */
+    body.menubar-visible:not(.menubar-pin) #menubar {
+        box-shadow: 0 0 0 100vmax rgba(18, 35, 60, 0.25);
+    }
+}
+@media (max-width: 767px) {
+    /* en celular el menu nunca ocupa toda la pantalla y se desplaza si es largo */
+    #menubar {
+        width: min(260px, 82vw);
+    }
+    body:not(.menubar-visible) #menubar {
+        transform: translateX(-110%);
+    }
+    #menubar .menubar-scroll-panel {
+        max-height: calc(100vh - 64px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    #menubar.menubar-inverse .mn-logo img {
+        width: 150px;
     }
 }

@@ -116,4 +116,37 @@ $hoy = $dias[date('w')] . ', ' . date('j') . ' de ' . $meses[(int) date('n')];
             }
         }
     });
+
+    // menu lateral abierto encima del contenido (celular, tablet o menu sin fijar):
+    // un toque fuera del menu o la tecla Esc lo cierran. El tema solo lo cerraba con el mouse.
+    (function () {
+        function menuFlotante() {
+            var b = document.body;
+            return b.classList.contains('menubar-visible')
+                && !(window.innerWidth >= 1200 && b.classList.contains('menubar-pin'));
+        }
+        function cerrarMenu() {
+            document.body.classList.remove('menubar-visible');
+            if (window.jQuery) {
+                jQuery('#menubar').data('expanded', false);
+            }
+        }
+        document.addEventListener('click', function (e) {
+            if (!menuFlotante() || !e.target.closest) {
+                return;
+            }
+            if (e.target.closest('#menubar') || e.target.closest('[data-toggle="menubar"]')) {
+                return;
+            }
+            // el toque solo cierra el menu: no activa lo que estaba debajo del oscurecido
+            e.preventDefault();
+            e.stopPropagation();
+            cerrarMenu();
+        }, true);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && menuFlotante()) {
+                cerrarMenu();
+            }
+        });
+    })();
 </script>
