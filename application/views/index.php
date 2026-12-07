@@ -74,10 +74,53 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
 <script>
     $(function () {
         var azul = '#1A549A', amarillo = '#FECB34', verde = '#2E9E5B';
+        var graficos = {};
+
+        // pantalla grande: el panel ocupa el alto de la ventana (ver CSS); en las demas, como antes
+        function grande() {
+            return window.innerWidth >= 1200;
+        }
+        function ajustarAlto() {
+            var raiz = document.documentElement, $dash = $('.dash');
+            if (!grande()) {
+                raiz.style.removeProperty('--dash-alto');
+                return;
+            }
+            var alto = Math.max(window.innerHeight - $dash.offset().top - 16, 520);
+            raiz.style.setProperty('--dash-alto', alto + 'px');
+            // si debajo hay algo mas (pie de pagina, margenes del tema) y aun sobra scroll, se descuenta
+            var sobra = raiz.scrollHeight - window.innerHeight;
+            if (sobra > 0) {
+                raiz.style.setProperty('--dash-alto', Math.max(alto - sobra, 520) + 'px');
+            }
+        }
+        // alto para un grafico: el de su tarjeta en pantalla grande, 300 en las demas
+        function altoGrafico(id) {
+            return grande() ? Math.max($('#' + id).parent().height(), 140) : 300;
+        }
+        function ubicarCentroDona(chart) {
+            var c = chart.series[0].center;
+            $('#dash-tipos-centro').css({left: (chart.plotLeft + c[0]) + 'px', top: (chart.plotTop + c[1]) + 'px'}).show();
+        }
+        ajustarAlto();
+        var esperaResize;
+        $(window).on('resize', function () {
+            clearTimeout(esperaResize);
+            esperaResize = setTimeout(function () {
+                ajustarAlto();
+                if (graficos.actividad) {
+                    graficos.actividad.setSize(null, altoGrafico('dash-actividad'), false);
+                }
+                if (graficos.tipos) {
+                    graficos.tipos.setSize(null, altoGrafico('dash-tipos'), false);
+                    ubicarCentroDona(graficos.tipos);
+                }
+            }, 150);
+        });
 
         // ===== actividad de los ultimos 12 meses =====
-        new Highcharts.Chart({
-            chart: {renderTo: 'dash-actividad', backgroundColor: 'transparent', height: 300, style: {fontFamily: 'inherit'}},
+        graficos.actividad = new Highcharts.Chart({
+            chart: {renderTo: 'dash-actividad', backgroundColor: 'transparent', height: altoGrafico('dash-actividad'), style: {fontFamily: 'inherit'}},
             title: {text: ''},
             credits: {enabled: false},
             exporting: {enabled: false},
@@ -117,8 +160,8 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
                 $('#dash-tipos').html('<p class="dash-vacio">Aún no generó documentos.</p>');
                 return;
             }
-            new Highcharts.Chart({
-                chart: {renderTo: 'dash-tipos', backgroundColor: 'transparent', height: 300, style: {fontFamily: 'inherit'}},
+            graficos.tipos = new Highcharts.Chart({
+                chart: {renderTo: 'dash-tipos', backgroundColor: 'transparent', height: altoGrafico('dash-tipos'), style: {fontFamily: 'inherit'}},
                 title: {text: ''},
                 credits: {enabled: false},
                 exporting: {enabled: false},
@@ -142,11 +185,7 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
                                 }}}}
                 },
                 series: [{type: 'pie', name: 'Documentos', data: puntos}]
-            }, function (chart) {
-                // total en el centro de la dona
-                var serie = chart.series[0], c = serie.center;
-                $('#dash-tipos-centro').css({left: (chart.plotLeft + c[0]) + 'px', top: (chart.plotTop + c[1]) + 'px'}).show();
-            });
+            }, ubicarCentroDona); // total en el centro de la dona
         });
     });
 </script>
@@ -449,6 +488,120 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
     }
     .dash-lista a.dash-item:hover .dash-editar {
         color: var(--dash-azul);
+    }
+
+    /* ===== pantalla grande: el panel entra en el alto de la ventana, sin scroll de pagina =====
+       saludo y tarjetas compactos arriba; graficos y listas se reparten el resto.
+       La altura disponible (--dash-alto) la calcula el script */
+    @media (min-width: 1200px) {
+        .dash {
+            display: flex;
+            flex-direction: column;
+            height: var(--dash-alto, auto);
+        }
+        .dash-saludo {
+            flex: 0 0 auto;
+            padding: 10px 18px;
+            margin-bottom: 10px;
+        }
+        .dash-saludo-usuario {
+            gap: 12px;
+        }
+        .dash-foto {
+            width: 50px;
+            height: 50px;
+            border-width: 2px;
+        }
+        .dash-saludo h2 {
+            margin: 0 0 2px;
+            font-size: 19px;
+        }
+        .dash-saludo .dash-fecha {
+            margin: 0 0 0 8px;
+            padding: 1px 9px;
+            font-size: 11px;
+            vertical-align: 1px;
+        }
+        .dash-saludo-usuario > div > p {
+            display: inline;
+        }
+        .dash-kpis {
+            flex: 0 0 auto;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .dash-kpi {
+            gap: 12px;
+            padding: 9px 14px;
+        }
+        .dash-kpi-icono {
+            flex-basis: 40px;
+            height: 40px;
+            border-radius: 11px;
+            font-size: 19px;
+        }
+        .dash-kpi-cantidad {
+            display: inline;
+            margin-right: 6px;
+            font-size: 22px;
+        }
+        .dash-kpi-titulo {
+            display: inline;
+        }
+        /* graficos y listas: cada fila toma la mitad del alto que sobra */
+        .dash > .row {
+            flex: 1 1 0;
+            min-height: 0;
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .dash > .row:last-child {
+            margin-bottom: 0;
+        }
+        .dash > .row:before,
+        .dash > .row:after {
+            display: none;
+        }
+        .dash > .row > [class*="col-"] {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        .dash .dash-card {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 0;
+        }
+        .dash .dash-card-head {
+            flex: 0 0 auto;
+            padding: 8px 14px;
+        }
+        .dash .dash-card-head h3 {
+            font-size: 14px;
+        }
+        /* el grafico usa el alto de este cuerpo (el script se lo pasa a Highcharts) */
+        .dash .dash-card-body {
+            flex: 1 1 0;
+            min-height: 0;
+            padding: 6px 12px;
+        }
+        /* las listas se desplazan dentro de su tarjeta */
+        .dash .dash-lista {
+            flex: 1 1 0;
+            min-height: 0;
+            overflow-y: auto;
+        }
+        .dash-lista a.dash-item {
+            padding: 8px 14px;
+        }
+        .dash-item-titulo {
+            -webkit-line-clamp: 1;
+        }
+        .dash-vacio {
+            padding: 14px;
+        }
     }
 </style>
 
