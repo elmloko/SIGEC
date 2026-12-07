@@ -1729,10 +1729,13 @@ class Controller_Ajax extends Controller
             $oficina_remite = ORM::factory('oficinas', $remite->id_oficina);
 
             $seguimiento = ORM::factory('seguimiento');
-            if (($id_seg > 0) && ($oficial == $tipo)) {
-                $seguimiento_actual = ORM::factory('seguimiento')
-                    ->where('id', '=', $id_seg)
-                    ->find();
+            // el paso propio queda "derivado" (4) cuando se deriva como se recibio: oficial -> oficial o copia -> copia.
+            // Como se recibio se lee de la base (oficial 1, o 2 si ya se derivo la oficial; copia 0) y no del "tipo"
+            // del formulario: ese valor queda viejo si se cancela y se vuelve a derivar desde "Editar derivacion"
+            // (llegaba 2, se comparaba con 1 y el paso quedaba en pendientes aunque la hoja ya estaba enviada)
+            $seguimiento_actual = $id_seg > 0 ? ORM::factory('seguimiento', (int) $id_seg) : NULL;
+            if ($seguimiento_actual && $seguimiento_actual->loaded()
+                    && ((int) $oficial > 0 ? 1 : 0) === ((int) $seguimiento_actual->oficial > 0 ? 1 : 0)) {
                 $seguimiento_actual->estado = 4;
                 if ($seguimiento_actual->oficial == 1) {
                     $seguimiento_actual->oficial = 2;

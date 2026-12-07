@@ -2003,10 +2003,11 @@ class Controller_Ajaxd extends Controller
             $oficina_remite = ORM::factory('oficinas', $remite->id_oficina);
 
             $seguimiento = ORM::factory('seguimiento');
-            if (($id_seg > 0) && ($oficial == $tipo)) {
-                $seguimiento_actual = ORM::factory('seguimiento')
-                    ->where('id', '=', $id_seg)
-                    ->find();
+            // igual que Controller_Ajax::action_derivar: como se recibio el paso se lee de la base, no del "tipo"
+            // del formulario (queda viejo al cancelar y volver a derivar, y el paso quedaba en pendientes)
+            $seguimiento_actual = $id_seg > 0 ? ORM::factory('seguimiento', (int) $id_seg) : NULL;
+            if ($seguimiento_actual && $seguimiento_actual->loaded()
+                    && ((int) $oficial > 0 ? 1 : 0) === ((int) $seguimiento_actual->oficial > 0 ? 1 : 0)) {
                 $seguimiento_actual->estado = 4;
                 if ($seguimiento_actual->oficial == 1) {
                     $seguimiento_actual->oficial = 2;
