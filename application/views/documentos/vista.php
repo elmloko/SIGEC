@@ -82,7 +82,7 @@
     <?php if(trim($d->contenido)!=''){ ?>
     <tr> <td><br/> </td>
         <td colspan="3">
-            <div style="overflow:auto; width: 650px; height: 300px;">
+            <div style="overflow:auto; width: 650px; max-width: 100%; height: 300px;">
         <?php echo $d->contenido;?>
             </div></td>
     </tr>

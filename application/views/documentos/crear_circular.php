@@ -94,7 +94,7 @@ $('#crear').click(function(){
 <input type="hidden" name="proceso" value="4"/> 
 <p>
 <?php echo Form::label('destinatario(s)', 'Destinatario(s):',array('class'=>'form'));?>
-<textarea name="destinatario" ROWS="5" id="destinatario" style="width: 525px;"></textarea>    
+<textarea name="destinatario" ROWS="5" id="destinatario" style="width: 525px; max-width: 100%;"></textarea>    
 </p>
 <input type="hidden" name="cargo_des" />
 <p>
@@ -147,13 +147,13 @@ $('#crear').click(function(){
 <td colspan="2" style="padding-left: 5px;">
 <?php
 echo Form::label('referencia', 'Referencia:',array('class'=>'form'));?> 
-<textarea name="referencia" id="referencia" style="width: 525px;"></textarea>
+<textarea name="referencia" id="referencia" style="width: 525px; max-width: 100%;"></textarea>
 </td>
 </tr>
 <tr>
 <td colspan="3">
 <input type="hidden" id="word" value="0" name="word"  />
-<div class="descripcion" style="width: 595px; float: left; ">
+<div class="descripcion" style="width: 595px; max-width: 100%; float: left; ">
 <?php
 echo Form::textarea('descripcion','',array('id'=>'descripcion','cols'=>50,'rows'=>10));
 ?>

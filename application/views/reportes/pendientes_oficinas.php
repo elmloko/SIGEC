@@ -79,7 +79,8 @@
 
 <h2 class="subtitulo">Reporte: Pendientes por oficinas<br/><span>Lista de pendientes por oficina</span></h2>
 <div id="oficina" style="font-size: 16px; text-align: center;"><?php echo HTML::chars($entidad->entidad);?></div>
-<div id="container" style="width: 850px; height: 650px; margin: 0 auto"></div>
+<div id="container" style="width: 850px; max-width: 100%; height: 650px; max-height: 80vh; margin: 0 auto"></div>
+<div class="table-responsive">
 <table id="theTable">
     <thead>
         <tr>
@@ -101,4 +102,5 @@
         <?php $i++; endforeach;?>
     </tbody>
 </table>
+</div>
 

@@ -10,6 +10,8 @@
         }
     })(); </script> <![endif]-->
     <meta http-equiv="Content-Language" content="es"/>
+    <!-- sin esto el celular dibuja la pagina a ~980px y la achica: no se activa nada del diseno responsive -->
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="shortcut icon" href="<?php echo url::base() . 'media/images/icon.png?v=correos'; ?>"/>
     <title><?php echo $title; ?></title>
     <meta name="keywords" content="<?php echo $meta_keywords; ?>"/>

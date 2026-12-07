@@ -1103,3 +1103,119 @@ body {
         width: 150px;
     }
 }
+
+/* ===== responsive general (todas las paginas internas) =====
+   Reglas de respaldo para que nada se salga de la pantalla; las vistas con diseno propio
+   ya traen sus ajustes y estas no las contradicen. */
+
+/* nunca scroll horizontal de toda la pagina: lo ancho se desplaza dentro de su recuadro.
+   Solo en body: en html tambien romperia los paneles position:sticky */
+body {
+    overflow-x: hidden;
+}
+#content img,
+#content video,
+#content iframe,
+#content embed,
+#content object {
+    max-width: 100%;
+}
+#content img {
+    height: auto;
+}
+#content [class*="col-"] {
+    min-width: 0;
+}
+#content .select2-container {
+    max-width: 100%;
+}
+#content .highcharts-container {
+    max-width: 100%;
+}
+/* tablas: las de DataTables y las marcadas como responsive se desplazan de lado */
+#content .table-responsive,
+#content .dataTables_wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 991px) {
+    /* barras de botones y filtros: que bajen de linea en vez de salirse */
+    #content .btn-toolbar,
+    #content .card-head .tools,
+    #content .dataTables_wrapper .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    #content .dataTables_filter,
+    #content .dataTables_length {
+        float: none;
+        text-align: left;
+    }
+    #content .dataTables_filter input {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 767px) {
+    /* margenes mas chicos: en celular cada pixel cuenta */
+    #content > section {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+    #content .section-body {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    #content .card-body {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+    #content .card-head header {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+    /* tablas comunes (sin DataTables): se desplazan de lado dentro de su ancho */
+    #content table.table:not(.dataTable) {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    /* encabezados en una linea; las celdas si parten (las referencias son largas) */
+    #content .table > thead > tr > th {
+        white-space: nowrap;
+    }
+    #content .table > tbody > tr > td {
+        min-width: 90px;
+    }
+    /* 16px evita que el iPhone acerque la pantalla al tocar un campo */
+    #content input[type="text"],
+    #content input[type="search"],
+    #content input[type="email"],
+    #content input[type="password"],
+    #content input[type="number"],
+    #content input[type="date"],
+    #content input[type="time"],
+    #content select,
+    #content textarea {
+        font-size: 16px;
+        max-width: 100%;
+    }
+    /* botones de accion: faciles de tocar y sin desbordar */
+    #content .btn {
+        white-space: normal;
+    }
+    /* ventanas modales a casi todo el ancho */
+    .modal-dialog {
+        width: auto;
+        margin: 10px;
+    }
+    /* menus desplegables largos: con su propio scroll */
+    #content .dropdown-menu {
+        max-width: calc(100vw - 24px);
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+}

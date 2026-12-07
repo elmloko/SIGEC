@@ -146,8 +146,8 @@
     .tacometros h5{font-size: 18px; margin-bottom: 10px;}
     // .money{text-align: center; font-size: 18px; color: #2AB2AC;}
     .tacometros tr td {text-align: center;}    
-    select#oficina{width: 500px !important; display: inline-block; }
-    .select2-chosen{width: 500px;}
+    select#oficina{width: 500px !important; max-width: 100%; display: inline-block; }
+    .select2-chosen{width: 500px; max-width: 100%;}
     .row-fluid{margin-bottom: 10px; }
 </style>
 <!--<p style="float: right; margin-top: -15px;"><a href="javascript:void(0)" id="imprime" class="uiButton noprint" title="imprimir"><img src="/media/images/print.png" align="absmiddle" alt=""/>Imprimir</a></p>-->
