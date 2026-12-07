@@ -7,6 +7,37 @@ var $this;
 var $cargo;
 
 /*
+ * Limite de caracteres de cada campo (el servidor manda {nombre_del_campo: maximo} segun la base).
+ * Pone maxlength y, como el navegador corta en silencio lo que se pega de mas, avisa debajo del campo.
+ */
+var GdLimites = {
+    aplicar: function (form, largos) {
+        var $form = $(form);
+        $.each(largos || {}, function (nombre, max) {
+            $form.find('[name="' + nombre + '"]').not('[type=hidden]').attr('maxlength', max);
+        });
+        function revisar(campo) {
+            var $c = $(campo), max = parseInt($c.attr('maxlength'), 10);
+            var $aviso = $c.next('.gd-limite');
+            if (!max || ($c.val() || '').length < max) {
+                $aviso.remove();
+                return;
+            }
+            if (!$aviso.length) {
+                $aviso = $('<div class="gd-limite"></div>').insertAfter($c);
+            }
+            $aviso.text('Llegó al máximo de ' + max + ' caracteres: si pegó un texto, revise que no se haya cortado.');
+        }
+        $form.on('input', '[maxlength]', function () {
+            revisar(this);
+        });
+        $form.find('[maxlength]').each(function () {
+            revisar(this);
+        });
+    }
+};
+
+/*
  * La llama el modal "Agregar destinatario" (iframe) al terminar: agrega las personas a la libreta
  * sin recargar la pagina, para no perder lo que ya se escribio en el formulario.
  */

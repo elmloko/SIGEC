@@ -105,6 +105,63 @@ class Controller_Documento extends Controller_DefaultTemplate {
     }
 
     /**
+     * Revisa que ningun texto del documento pase el tamano de su columna en la base (si pasa, MySQL
+     * corta el guardado con un error 1406). El tamano se lee de la propia tabla, asi que si se amplia
+     * una columna esta revision lo toma sola. Devuelve el aviso para el usuario o '' si todo cabe.
+     */
+    private function texto_demasiado_largo($documento) {
+        $campos = array(
+            'nombre_destinatario' => 'El nombre del destinatario',
+            'cargo_destinatario' => 'El cargo del destinatario',
+            'institucion_destinatario' => 'La institución del destinatario',
+            'nombre_via' => 'El nombre del VÍA',
+            'cargo_via' => 'El cargo del VÍA',
+            'nombre_remitente' => 'El nombre del remitente',
+            'cargo_remitente' => 'El cargo del remitente',
+            'mosca_remitente' => 'La mosca',
+            'referencia' => 'La referencia',
+            'adjuntos' => 'El adjunto',
+            'copias' => 'El campo "Con copia a"',
+            'titulo' => 'El título',
+        );
+        $columnas = $documento->list_columns();
+        foreach ($campos as $campo => $nombre) {
+            $max = isset($columnas[$campo]['character_maximum_length']) ? (int) $columnas[$campo]['character_maximum_length'] : 0;
+            $largo = mb_strlen((string) $documento->$campo, 'UTF-8');
+            if ($max > 0 && $largo > $max) {
+                return $nombre . ' tiene ' . $largo . ' caracteres y el máximo es ' . $max . '. Acórtelo y vuelva a guardar.';
+            }
+        }
+        return '';
+    }
+
+    /**
+     * Largo maximo de cada campo del formulario segun su columna en la base, para ponerle maxlength
+     * (asi no se puede escribir mas de lo que cabe). Los VIA 2 y 3 van en documentos_vias, que es
+     * mas ancha: se usa el menor de los dos para que cualquier VIA quepa donde termine guardado.
+     */
+    private function largos_formulario() {
+        $columnas = ORM::factory('documentos')->list_columns();
+        $largo = function ($col) use ($columnas) {
+            return isset($columnas[$col]['character_maximum_length']) ? (int) $columnas[$col]['character_maximum_length'] : 0;
+        };
+        $campos = array(
+            'cargo_des' => $largo('cargo_destinatario'),
+            'institucion_des' => $largo('institucion_destinatario'),
+            'adjuntos' => $largo('adjuntos'),
+            'copias' => $largo('copias'),
+            'referencia' => $largo('referencia'),
+        );
+        for ($i = 1; $i <= Vias::MAXIMO; $i++) {
+            $sufijo = $i == 1 ? '' : $i;
+            $campos['via' . $sufijo] = $largo('nombre_via');
+            $campos['cargovia' . $sufijo] = $largo('cargo_via');
+        }
+        // el nombre del destinatario es mediumtext: no necesita limite
+        return array_filter($campos);
+    }
+
+    /**
      * Solo se cambia el tipo mientras el documento no tenga hoja de ruta, y si su tipo actual
      * no lleva datos propios (pasajes/viajes) que se perderian al cambiarlo.
      */
@@ -359,6 +416,7 @@ class Controller_Documento extends Controller_DefaultTemplate {
             $this->template->descripcion = 'LLENE CORRECTAMENTE LOS DATOS EN EL FORMULARIO';
 
             $this->template->content = View::factory('documentos/create')
+                    ->set('largos', $this->largos_formulario())
                     ->bind('options', $options)
                     ->bind('user', $this->user)
                     ->bind('documento', $tipo)
@@ -435,11 +493,16 @@ class Controller_Documento extends Controller_DefaultTemplate {
                 $documento->copias = $_POST['copias'];
                 $documento->hojas = (int) Arr::get($_POST, 'hojas', 0);
                 $documento->id_proceso = $_POST['proceso'];
-                if (mb_strlen($documento->referencia, 'UTF-8') > self::MAX_REFERENCIA) {
+                // el primer VIA va en columnas del documento: se asigna antes para revisar tambien su largo
+                $vias = Vias::del_post($_POST);
+                $documento->nombre_via = $vias ? $vias[0]['nombre'] : '';
+                $documento->cargo_via = $vias ? $vias[0]['cargo'] : '';
+                $aviso_largo = $this->texto_demasiado_largo($documento);
+                if ($aviso_largo !== '') {
                     // no se guarda; el formulario se vuelve a mostrar con lo escrito para que lo acorten
-                    $error_tipo = 'La referencia tiene ' . mb_strlen($documento->referencia, 'UTF-8') . ' caracteres; el máximo es ' . self::MAX_REFERENCIA . '. Acórtela y vuelva a guardar.';
+                    $error_tipo = $aviso_largo;
                 } else {
-                    Vias::guardar($documento, Vias::del_post($_POST)); // guarda el documento con sus VIA
+                    Vias::guardar($documento, $vias); // guarda el documento con sus VIA
                     $mensajes['Modificado!'] = 'El documento se modifico correctamente.';
                     $this->save($this->user->id_entidad, $this->user->id, $this->user->nombre.', modificó el documento: <b>' . $documento->cite_original . '</b>');
                 }
@@ -565,6 +628,7 @@ class Controller_Documento extends Controller_DefaultTemplate {
             $this->template->styles = array('static/css/theme-1/libs/select2/select2.css' => 'all');
 
             $this->template->content = View::factory('documentos/edit')
+                    ->set('largos', $this->largos_formulario())
                     ->bind('documento', $documento)
                     ->bind('archivos', $archivos)
                     ->bind('tipo', $tipo)

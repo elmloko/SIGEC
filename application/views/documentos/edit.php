@@ -17,8 +17,8 @@ $bloqueado = $envio['recibido'];
 // para derivar se exige al menos un archivo digital (salvo el usuario de despacho)
 $puede_derivar = $num_archivos > 0 || $user == '95';
 ?>
-<link rel="stylesheet" href="/static/css/documento-form.css?v=5"/>
-<script type="text/javascript" src="/static/js/documento-form.js?v=5"></script>
+<link rel="stylesheet" href="/static/css/documento-form.css?v=6"/>
+<script type="text/javascript" src="/static/js/documento-form.js?v=6"></script>
 <script type="text/javascript">
     $(function () {
         // recien generado con hoja de ruta: descarga la plantilla Word sin salir de la pagina
@@ -30,6 +30,9 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                 window.history.replaceState(null, '', window.location.pathname);
             }
         }
+
+        // limite de cada campo segun su columna en la base (si se pasa, el guardado falla)
+        GdLimites.aplicar('#frm-editar', <?php echo json_encode(isset($largos) ? $largos : array()); ?>);
 
         // ajusta el formulario y la columna derecha al alto de la ventana (solo pantallas grandes, ver CSS)
         function ajustarAlto() {

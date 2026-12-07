@@ -19,11 +19,13 @@ $iniciales = function ($nombre) {
     return $ini !== '' ? $ini : '?';
 };
 ?>
-<link rel="stylesheet" href="/static/css/documento-form.css?v=5"/>
-<script type="text/javascript" src="/static/js/documento-form.js?v=5"></script>
+<link rel="stylesheet" href="/static/css/documento-form.css?v=6"/>
+<script type="text/javascript" src="/static/js/documento-form.js?v=6"></script>
 <script type="text/javascript">
     var stat = 0;
     $(function () {
+        // limite de cada campo segun su columna en la base (si se pasa, el guardado falla)
+        GdLimites.aplicar('#frmCreate', <?php echo json_encode(isset($largos) ? $largos : array()); ?>);
         $('#destinatario').focus();
         $('#noHojaRuta').click(function () {
             $('#hojaruta').val(0);
