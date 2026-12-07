@@ -17,14 +17,10 @@ $iniciales = function ($nombre) {
     }
     return $ini !== '' ? $ini : '?';
 };
-// avatar: la foto del usuario si tiene (ver Controller_Search::fotos_por_nombre), si no sus iniciales
+// avatar: la foto del usuario si tiene (clase Fotos), si no sus iniciales
 $fotos = isset($fotos) ? $fotos : array();
 $avatar = function ($nombre, $clase = '') use ($fotos, $iniciales) {
-    $clave = mb_strtolower(trim((string) $nombre), 'UTF-8');
-    if (isset($fotos[$clave])) {
-        return '<span class="ba-avatar ba-avatar-foto ' . $clase . '"><img src="' . HTML::chars($fotos[$clave]) . '" alt="' . HTML::chars($nombre) . '" loading="lazy"/></span>';
-    }
-    return '<span class="ba-avatar ' . $clase . '">' . HTML::chars($iniciales($nombre)) . '</span>';
+    return Fotos::avatar($nombre, $fotos, trim('ba-avatar ' . $clase), $iniciales($nombre));
 };
 // icono segun el tipo de documento
 $icono_tipo = function ($tipo) {
@@ -387,18 +383,11 @@ $hoy = date('Y-m-d');
         color: var(--correos-azul-oscuro, #123E73);
     }
     /* con foto: el aro de color indica el lado (azul: de, amarillo: para) */
-    .ba-avatar.ba-avatar-foto {
-        padding: 2px;
+    .ba-avatar.con-foto {
         background: var(--correos-azul, #1A549A);
     }
-    .ba-avatar.ba-avatar-foto.ba-avatar-para {
+    .ba-avatar.con-foto.ba-avatar-para {
         background: var(--correos-amarillo, #FECB34);
-    }
-    .ba-avatar.ba-avatar-foto img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        box-shadow: none;
     }
     .ba-persona-texto {
         min-width: 0;

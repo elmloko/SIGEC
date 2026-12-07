@@ -135,38 +135,14 @@ class Controller_Search extends Controller_DefaultTemplate {
         $this->template->content = View::factory('busqueda/documentos');
     }
 
-    /**
-     * Fotos de remitentes y destinatarios de los resultados. El documento guarda solo el nombre
-     * (texto), asi que se busca al usuario con ese mismo nombre; si tiene foto se devuelve su URL.
-     * Externos y usuarios sin foto no aparecen (la vista muestra sus iniciales).
-     * Devuelve array(nombre en minusculas => url).
-     */
+    /** Fotos de remitentes y destinatarios de los resultados (ver la clase Fotos). */
     private function fotos_por_nombre($result) {
         $nombres = array();
         foreach ($result as $d) {
-            foreach (array('nombre_remitente', 'nombre_destinatario') as $campo) {
-                $n = trim((string) $d[$campo]);
-                if ($n !== '') {
-                    $nombres[mb_strtolower($n, 'UTF-8')] = $n;
-                }
-            }
+            $nombres[] = $d['nombre_remitente'];
+            $nombres[] = $d['nombre_destinatario'];
         }
-        if (!$nombres) {
-            return array();
-        }
-        $usuarios = DB::select('nombre', 'username')->from('users')
-                ->where('nombre', 'IN', array_values($nombres))
-                ->execute()->as_array();
-        $fotos = array();
-        foreach ($usuarios as $u) {
-            $archivo = DOCROOT . 'static/fotos/' . $u['username'] . '.jpg';
-            $clave = mb_strtolower(trim($u['nombre']), 'UTF-8');
-            // si hay dos usuarios con el mismo nombre, gana el primero que tenga foto
-            if ($u['username'] != '' && !isset($fotos[$clave]) && is_file($archivo)) {
-                $fotos[$clave] = '/static/fotos/' . rawurlencode($u['username']) . '.jpg?v=' . filemtime($archivo);
-            }
-        }
-        return $fotos;
+        return Fotos::por_nombres($nombres);
     }
 
     public function action_advanced() {

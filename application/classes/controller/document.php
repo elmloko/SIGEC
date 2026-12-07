@@ -162,12 +162,25 @@ class Controller_document extends Controller_DefaultTemplate {
             $nurs[] = $h['nur'];
         }
 
+        $poseedores = $oHr->poseedoresActuales($nurs);
+        // fotos de todas las personas de la pagina: a quien se envio, quien la tiene ahora y el propio usuario
+        $nombres = array($this->user->nombre);
+        foreach ($hojas as $h) {
+            $nombres[] = $h['mi_para'];
+        }
+        foreach ($poseedores as $lista) {
+            foreach ($lista as $p) {
+                $nombres[] = $p['nombre_receptor'];
+            }
+        }
+
         $this->template->title .= ' / Mis seguimientos';
         $this->template->titulo .= 'Mis seguimientos';
         $this->template->descripcion = 'Hojas de ruta que creó o derivó: quién la tiene y desde cuándo';
         $this->template->content = View::factory('documentos/seguimientos')
                 ->set('hojas', $hojas)
-                ->set('poseedores', $oHr->poseedoresActuales($nurs))
+                ->set('poseedores', $poseedores)
+                ->set('fotos', Fotos::por_nombres($nombres))
                 ->set('envios', $oHr->enviosSinRecibir($this->user->id, $nurs))
                 ->set('resumen', $resumen)
                 ->set('alcances', $alcances)

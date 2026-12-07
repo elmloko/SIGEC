@@ -52,6 +52,11 @@ $iniciales = function ($nombre) {
 $e = function ($s) {
     return HTML::chars($s);
 };
+// avatar: la foto del usuario si tiene (clase Fotos), si no sus iniciales
+$fotos = isset($fotos) ? $fotos : array();
+$avatar = function ($nombre, $clase = '') use ($fotos, $iniciales) {
+    return Fotos::avatar($nombre, $fotos, trim('ms-avatar ' . $clase), $iniciales($nombre));
+};
 ?>
 <style>
     .ms {
@@ -363,6 +368,9 @@ $e = function ($s) {
         background: var(--ms-azul-suave);
     }
     .ms-avatar.yo { background: var(--ms-amarillo); }
+    /* con foto: aro azul (otras personas) o amarillo (tu) */
+    .ms-avatar.con-foto { width: 36px; background: var(--ms-azul, #1A549A); }
+    .ms-avatar.con-foto.yo { background: var(--ms-amarillo); }
     .ms-persona-txt { flex: 1 1 auto; min-width: 0; }
     .ms-nombre { display: block; font-size: 13px; font-weight: 700; line-height: 1.3; }
     .ms-nombre small { font-weight: 500; color: var(--ms-gris); }
@@ -648,7 +656,7 @@ $e = function ($s) {
                             <?php if ($h['mi_id']): ?>
                                 <span class="ms-paso-tit"><i class="fa fa-paper-plane-o"></i> Tu último envío · <?php echo $fecha($h['mi_fecha']); ?></span>
                                 <div class="ms-persona">
-                                    <div class="ms-avatar"><?php echo $e($iniciales($h['mi_para'])); ?></div>
+                                    <?php echo $avatar($h['mi_para']); ?>
                                     <div class="ms-persona-txt">
                                         <span class="ms-nombre"><?php echo $e($h['mi_para']); ?><?php echo (int) $h['mi_oficial'] ? '' : ' <small>(copia)</small>'; ?></span>
                                         <?php $mi_detalle = trim($h['mi_cargo'] . ($h['mi_oficina'] ? ' · ' . $h['mi_oficina'] : ''), ' ·'); ?>
@@ -672,7 +680,7 @@ $e = function ($s) {
                             <?php else: ?>
                                 <span class="ms-paso-tit"><i class="fa fa-pencil"></i> La creaste</span>
                                 <div class="ms-persona">
-                                    <div class="ms-avatar yo"><?php echo $e($iniciales($user->nombre)); ?></div>
+                                    <?php echo $avatar($user->nombre, 'yo'); ?>
                                     <div class="ms-persona-txt">
                                         <span class="ms-nombre">Tú</span>
                                         <span class="ms-sub"><?php echo $sin_derivar ? 'Todavía no la enviaste a nadie' : 'No la derivaste tú'; ?></span>
@@ -690,7 +698,7 @@ $e = function ($s) {
                             <?php foreach ($personas as $p): ?>
                                 <?php $seg = $p['desde'] ? max(0, time() - (int) strtotime($p['desde'])) : 0; ?>
                                 <div class="ms-persona">
-                                    <div class="ms-avatar <?php echo $p['yo'] ? 'yo' : ''; ?>"><?php echo $e($iniciales($p['nombre'])); ?></div>
+                                    <?php echo $avatar($p['nombre'], $p['yo'] ? 'yo' : ''); ?>
                                     <div class="ms-persona-txt">
                                         <span class="ms-nombre"><?php echo $e($p['nombre']); ?><?php echo $p['yo'] && !$sin_derivar ? ' <small>(tú)</small>' : ''; ?></span>
                                         <?php if ($p['detalle'] !== ''): ?><span class="ms-sub" title="<?php echo $e($p['detalle']); ?>"><?php echo $e($p['detalle']); ?></span><?php endif; ?>
