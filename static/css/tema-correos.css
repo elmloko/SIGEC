@@ -1104,6 +1104,25 @@ body {
     }
 }
 
+/* ===== fotos de usuario: siempre circulos perfectos =====
+   Toda foto de /static/fotos/ queda cuadrada (recortada al centro si la original no lo es),
+   redonda y sin encogerse dentro de filas flex (ahi se volvia ovalada). Se excluye la foto
+   que se esta recortando en el perfil (fotos/tmp/), que debe verse entera. */
+img[src*="/static/fotos/"]:not([src*="/fotos/tmp/"]):not(#cropbox) {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center 30%;
+    border-radius: 50% !important;
+    flex-shrink: 0;
+    background: #fff;
+    /* aro fino para que el circulo se note tambien sobre fondos claros */
+    box-shadow: 0 0 0 1px rgba(18, 62, 115, 0.14), 0 2px 6px rgba(18, 62, 115, 0.16);
+}
+/* si la foto tiene un ancho fijo pero ningun alto, el alto sale del ancho (no de la imagen) */
+img[src*="/static/fotos/"][width]:not([height]):not([src*="/fotos/tmp/"]):not(#cropbox) {
+    height: auto;
+}
+
 /* ===== responsive general (todas las paginas internas) =====
    Reglas de respaldo para que nada se salga de la pantalla; las vistas con diseno propio
    ya traen sus ajustes y estas no las contradicen. */
@@ -1113,14 +1132,12 @@ body {
 body {
     overflow-x: hidden;
 }
-#content img,
-#content video,
-#content iframe,
-#content embed,
-#content object {
+/* :where() deja estas reglas sin peso: cualquier estilo propio de una vista (altos fijos de
+   logos, avatares, etc.) les gana */
+:where(#content) :where(img, video, iframe, embed, object) {
     max-width: 100%;
 }
-#content img {
+:where(#content) :where(img) {
     height: auto;
 }
 #content [class*="col-"] {
