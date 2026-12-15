@@ -104,6 +104,13 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
         }
         ajustarAlto();
         var esperaResize;
+        // filas clicables (la pastilla de hoja de ruta es un enlace propio y no dispara la fila)
+        $(document).on('click', '.dash-lista .dash-item[data-href]', function (e) {
+            if ($(e.target).closest('a').length) {
+                return;
+            }
+            window.location.href = $(this).data('href');
+        });
         $(window).on('resize', function () {
             clearTimeout(esperaResize);
             esperaResize = setTimeout(function () {
@@ -409,17 +416,35 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
     .dash-lista li:last-child {
         border-bottom: 0;
     }
-    .dash-lista a.dash-item {
+    .dash-lista .dash-item {
         display: flex;
         align-items: flex-start;
         gap: 12px;
         padding: 12px 18px;
         color: inherit;
+        cursor: pointer;
         transition: background .15s;
     }
-    .dash-lista a.dash-item:hover {
+    .dash-lista .dash-item:hover {
         text-decoration: none;
         background: var(--correos-amarillo-suave, #FFF7DD);
+    }
+    /* pastilla de la hoja de ruta: lleva al seguimiento */
+    .dash-lista a.dash-hr {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 7px;
+        background: var(--correos-amarillo, #FECB34);
+        color: var(--correos-azul-oscuro, #123E73);
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .dash-lista a.dash-hr:hover {
+        text-decoration: none;
+        background: var(--correos-azul-oscuro, #123E73);
+        color: #fff;
     }
     .dash-item-texto {
         flex: 1 1 auto;
@@ -694,7 +719,7 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
                     <ul class="dash-lista">
                         <?php foreach ($por_recibir as $p): ?>
                             <li>
-                                <a class="dash-item" href="/bandeja">
+                                <div class="dash-item" data-href="/bandeja">
                                     <div class="dash-item-texto">
                                         <span class="dash-item-titulo">
                                             <?php if ((int) $p['prioridad'] > 0): ?><span class="dash-etiqueta dash-urgente">URGENTE</span><?php endif; ?>
@@ -702,12 +727,12 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
                                             <?php echo HTML::chars($p['referencia'] != '' ? $p['referencia'] : 'Sin referencia'); ?>
                                         </span>
                                         <span class="dash-item-meta">
-                                            <span class="dash-nur"><?php echo HTML::chars($p['nur']); ?></span>
+                                            <a class="dash-nur dash-hr" href="/route/trace/?hr=<?php echo urlencode($p['nur']); ?>" title="Ver seguimiento de la hoja de ruta"><i class="md md-label"></i> <?php echo HTML::chars($p['nur']); ?></a>
                                             &middot; de <?php echo HTML::chars($p['nombre_emisor']); ?>
                                         </span>
                                     </div>
                                     <span class="dash-dias <?php echo $clase_dias($p['dias']); ?>"><?php echo $texto_dias($p['dias']); ?></span>
-                                </a>
+                                </div>
                             </li>
                         <?php endforeach; ?>
                     </ul>
@@ -727,19 +752,19 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
                     <ul class="dash-lista">
                         <?php foreach ($pendientes_lista as $p): ?>
                             <li>
-                                <a class="dash-item" href="/route/trace/?hr=<?php echo urlencode($p['nur']); ?>" title="Ver seguimiento">
+                                <div class="dash-item" data-href="/route/trace/?hr=<?php echo urlencode($p['nur']); ?>" title="Ver seguimiento">
                                     <div class="dash-item-texto">
                                         <span class="dash-item-titulo">
                                             <?php if ((int) $p['prioridad'] > 0): ?><span class="dash-etiqueta dash-urgente">URGENTE</span><?php endif; ?>
                                             <?php echo HTML::chars($p['referencia'] != '' ? $p['referencia'] : 'Sin referencia'); ?>
                                         </span>
                                         <span class="dash-item-meta">
-                                            <span class="dash-nur"><?php echo HTML::chars($p['nur']); ?></span>
+                                            <a class="dash-nur dash-hr" href="/route/trace/?hr=<?php echo urlencode($p['nur']); ?>" title="Ver seguimiento de la hoja de ruta"><i class="md md-label"></i> <?php echo HTML::chars($p['nur']); ?></a>
                                             &middot; de <?php echo HTML::chars($p['nombre_emisor']); ?>
                                         </span>
                                     </div>
                                     <span class="dash-dias <?php echo $clase_dias($p['dias']); ?>"><?php echo $texto_dias($p['dias']); ?></span>
-                                </a>
+                                </div>
                             </li>
                         <?php endforeach; ?>
                     </ul>
@@ -759,10 +784,11 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
                     <ul class="dash-lista">
                         <?php foreach (array_slice($recientes, 0, 6) as $d): ?>
                             <li>
-                                <a class="dash-item" href="/documento/edit/<?php echo (int) $d['id']; ?>" title="Editar documento">
+                                <div class="dash-item" data-href="/documento/edit/<?php echo (int) $d['id']; ?>" title="Editar documento">
                                     <div class="dash-item-texto">
                                         <span class="dash-item-titulo"><?php echo HTML::chars($d['referencia'] != '' ? $d['referencia'] : 'Sin referencia'); ?></span>
                                         <span class="dash-item-meta">
+                                            <?php if ($d['nur'] != ''): ?><a class="dash-hr" href="/route/trace/?hr=<?php echo urlencode($d['nur']); ?>" title="Ver seguimiento de la hoja de ruta"><i class="md md-label"></i> <?php echo HTML::chars($d['nur']); ?></a><?php endif; ?>
                                             <span class="dash-etiqueta dash-tipo"><?php echo HTML::chars($d['tipo']); ?></span>
                                             <?php echo HTML::chars($d['cite_original']); ?>
                                             <?php if ($d['nombre_destinatario'] != ''): ?>&middot; para <?php echo HTML::chars($d['nombre_destinatario']); ?><?php endif; ?>
@@ -770,7 +796,7 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
                                         </span>
                                     </div>
                                     <i class="fa fa-pencil dash-editar"></i>
-                                </a>
+                                </div>
                             </li>
                         <?php endforeach; ?>
                     </ul>
