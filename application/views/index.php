@@ -419,8 +419,8 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
     .dash-lista .dash-item {
         display: flex;
         flex-direction: column;
-        gap: 6px;
-        padding: 12px 18px;
+        gap: 5px;
+        padding: 11px 18px;
         color: inherit;
         cursor: pointer;
         transition: background .15s;
@@ -483,10 +483,20 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
         align-items: center;
         gap: 6px;
         font-size: 12px;
+        line-height: 1.25;
         color: #7a8594;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+    .dash-item-detalle + .dash-item-detalle {
+        margin-top: -3px;
+    }
+    .dash-item-detalle .md {
+        flex: 0 0 auto;
+        font-size: 14px;
+        line-height: 1;
+        color: #A3ADBB;
     }
     .dash-item-detalle .fa {
         flex: 0 0 auto;
