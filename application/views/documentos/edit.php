@@ -877,7 +877,9 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                         </script>
                     <?php endif; ?>
                     <small>
-                        <?php if ($documento->nur != ''): ?>Hoja de ruta <b><?php echo HTML::chars($documento->nur); ?></b> &middot; <?php endif; ?>
+                        <?php if ($documento->nur != ''): ?>Hoja de ruta: <a href="/route/trace/?hr=<?php echo urlencode($documento->nur); ?>" title="Ver seguimiento de la hoja de ruta"
+                               style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:8px;background:var(--correos-amarillo,#FECB34);color:var(--correos-azul-oscuro,#123E73);font-size:13px;font-weight:700;text-decoration:none;">
+                                <i class="md md-label"></i> <?php echo HTML::chars($documento->nur); ?></a> &middot; <?php endif; ?>
                         Creado el <?php echo $documento->fecha_creacion ? date('d/m/Y H:i', strtotime($documento->fecha_creacion)) : '-'; ?>
                     </small>
                 </div>
