@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // ===== datos derivados para la vista =====
 $dias_semana = array('domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado');
 $nombres_mes = array(1 => 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre');
@@ -418,8 +418,8 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
     }
     .dash-lista .dash-item {
         display: flex;
-        align-items: flex-start;
-        gap: 12px;
+        flex-direction: column;
+        gap: 6px;
         padding: 12px 18px;
         color: inherit;
         cursor: pointer;
@@ -434,8 +434,9 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 2px 9px;
+        padding: 3px 10px;
         border-radius: 7px;
+        font-size: 12px;
         background: var(--correos-amarillo, #FECB34);
         color: var(--correos-azul-oscuro, #123E73);
         font-weight: 700;
@@ -446,12 +447,16 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
         background: var(--correos-azul-oscuro, #123E73);
         color: #fff;
     }
-    .dash-item-texto {
-        flex: 1 1 auto;
-        min-width: 0;
+    /* fila: titulo + indicador / hoja de ruta y etiquetas / detalle */
+    .dash-item-cab {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
     }
     .dash-item-titulo {
-        display: block;
+        flex: 1 1 auto;
+        min-width: 0;
         font-weight: 600;
         color: #2d3748;
         line-height: 1.3;
@@ -461,15 +466,38 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
     }
-    .dash-item-meta {
-        display: block;
-        margin-top: 3px;
+    .dash-item-chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+    }
+    .dash-item-chips .dash-etiqueta {
+        margin: 0;
+        padding: 3px 8px;
+        vertical-align: baseline;
+    }
+    .dash-item-detalle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         font-size: 12px;
         color: #7a8594;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
-    .dash-item-meta .dash-nur {
-        color: var(--dash-azul);
-        font-weight: 600;
+    .dash-item-detalle .fa {
+        flex: 0 0 auto;
+        width: 13px;
+        text-align: center;
+        color: #A3ADBB;
+    }
+    .dash-item-detalle .dash-fecha {
+        margin-left: auto;
+        padding-left: 8px;
+        flex: 0 0 auto;
     }
     .dash-dias {
         flex: 0 0 auto;
@@ -511,7 +539,7 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
         color: #9aa4b2;
         font-size: 16px;
     }
-    .dash-lista a.dash-item:hover .dash-editar {
+    .dash-lista .dash-item:hover .dash-editar {
         color: var(--dash-azul);
     }
 
@@ -641,7 +669,7 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
             <div>
             <h2><?php echo $saludo . ', ' . HTML::chars($nombre_corto); ?></h2>
             <p>
-                <i class="fa fa-user"></i><?php echo HTML::chars($user->cargo); ?>
+                <i class="md md-person"></i><?php echo HTML::chars($user->cargo); ?>
                 <?php if ($nombre_oficina != ''): ?>
                     &nbsp;&middot;&nbsp; <i class="fa fa-building-o"></i><?php echo HTML::chars($nombre_oficina); ?>
                 <?php endif; ?>
@@ -720,18 +748,16 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
                         <?php foreach ($por_recibir as $p): ?>
                             <li>
                                 <div class="dash-item" data-href="/bandeja">
-                                    <div class="dash-item-texto">
-                                        <span class="dash-item-titulo">
-                                            <?php if ((int) $p['prioridad'] > 0): ?><span class="dash-etiqueta dash-urgente">URGENTE</span><?php endif; ?>
-                                            <?php if ((int) $p['oficial'] == 0): ?><span class="dash-etiqueta dash-copia">COPIA</span><?php endif; ?>
-                                            <?php echo HTML::chars($p['referencia'] != '' ? $p['referencia'] : 'Sin referencia'); ?>
-                                        </span>
-                                        <span class="dash-item-meta">
-                                            <a class="dash-nur dash-hr" href="/route/trace/?hr=<?php echo urlencode($p['nur']); ?>" title="Ver seguimiento de la hoja de ruta"><i class="md md-label"></i> <?php echo HTML::chars($p['nur']); ?></a>
-                                            &middot; de <?php echo HTML::chars($p['nombre_emisor']); ?>
-                                        </span>
+                                    <div class="dash-item-cab">
+                                        <span class="dash-item-titulo"><?php echo HTML::chars($p['referencia'] != '' ? $p['referencia'] : 'Sin referencia'); ?></span>
+                                        <span class="dash-dias <?php echo $clase_dias($p['dias']); ?>"><?php echo $texto_dias($p['dias']); ?></span>
                                     </div>
-                                    <span class="dash-dias <?php echo $clase_dias($p['dias']); ?>"><?php echo $texto_dias($p['dias']); ?></span>
+                                    <div class="dash-item-chips">
+                                        <a class="dash-hr" href="/route/trace/?hr=<?php echo urlencode($p['nur']); ?>" title="Ver seguimiento de la hoja de ruta"><i class="md md-label"></i> <?php echo HTML::chars($p['nur']); ?></a>
+                                        <?php if ((int) $p['prioridad'] > 0): ?><span class="dash-etiqueta dash-urgente">URGENTE</span><?php endif; ?>
+                                        <?php if ((int) $p['oficial'] == 0): ?><span class="dash-etiqueta dash-copia">COPIA</span><?php endif; ?>
+                                    </div>
+                                    <div class="dash-item-detalle"><i class="md md-person"></i> De <?php echo HTML::chars($p['nombre_emisor']); ?></div>
                                 </div>
                             </li>
                         <?php endforeach; ?>
@@ -753,17 +779,15 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
                         <?php foreach ($pendientes_lista as $p): ?>
                             <li>
                                 <div class="dash-item" data-href="/route/trace/?hr=<?php echo urlencode($p['nur']); ?>" title="Ver seguimiento">
-                                    <div class="dash-item-texto">
-                                        <span class="dash-item-titulo">
-                                            <?php if ((int) $p['prioridad'] > 0): ?><span class="dash-etiqueta dash-urgente">URGENTE</span><?php endif; ?>
-                                            <?php echo HTML::chars($p['referencia'] != '' ? $p['referencia'] : 'Sin referencia'); ?>
-                                        </span>
-                                        <span class="dash-item-meta">
-                                            <a class="dash-nur dash-hr" href="/route/trace/?hr=<?php echo urlencode($p['nur']); ?>" title="Ver seguimiento de la hoja de ruta"><i class="md md-label"></i> <?php echo HTML::chars($p['nur']); ?></a>
-                                            &middot; de <?php echo HTML::chars($p['nombre_emisor']); ?>
-                                        </span>
+                                    <div class="dash-item-cab">
+                                        <span class="dash-item-titulo"><?php echo HTML::chars($p['referencia'] != '' ? $p['referencia'] : 'Sin referencia'); ?></span>
+                                        <span class="dash-dias <?php echo $clase_dias($p['dias']); ?>"><?php echo $texto_dias($p['dias']); ?></span>
                                     </div>
-                                    <span class="dash-dias <?php echo $clase_dias($p['dias']); ?>"><?php echo $texto_dias($p['dias']); ?></span>
+                                    <div class="dash-item-chips">
+                                        <a class="dash-hr" href="/route/trace/?hr=<?php echo urlencode($p['nur']); ?>" title="Ver seguimiento de la hoja de ruta"><i class="md md-label"></i> <?php echo HTML::chars($p['nur']); ?></a>
+                                        <?php if ((int) $p['prioridad'] > 0): ?><span class="dash-etiqueta dash-urgente">URGENTE</span><?php endif; ?>
+                                    </div>
+                                    <div class="dash-item-detalle"><i class="md md-person"></i> De <?php echo HTML::chars($p['nombre_emisor']); ?></div>
                                 </div>
                             </li>
                         <?php endforeach; ?>
@@ -779,23 +803,27 @@ $tarjetas[] = array('titulo' => 'Documentos', 'descripcion' => 'Documentos gener
                     <a href="/document" class="dash-ver">Ver todos <i class="fa fa-angle-right"></i></a>
                 </div>
                 <?php if (!$recientes): ?>
-                    <p class="dash-vacio"><i class="fa fa-file-o"></i>Aún no generó documentos.</p>
+                    <p class="dash-vacio"><i class="md md-description"></i>Aún no generó documentos.</p>
                 <?php else: ?>
                     <ul class="dash-lista">
                         <?php foreach (array_slice($recientes, 0, 6) as $d): ?>
                             <li>
                                 <div class="dash-item" data-href="/documento/edit/<?php echo (int) $d['id']; ?>" title="Editar documento">
-                                    <div class="dash-item-texto">
+                                    <div class="dash-item-cab">
                                         <span class="dash-item-titulo"><?php echo HTML::chars($d['referencia'] != '' ? $d['referencia'] : 'Sin referencia'); ?></span>
-                                        <span class="dash-item-meta">
-                                            <?php if ($d['nur'] != ''): ?><a class="dash-hr" href="/route/trace/?hr=<?php echo urlencode($d['nur']); ?>" title="Ver seguimiento de la hoja de ruta"><i class="md md-label"></i> <?php echo HTML::chars($d['nur']); ?></a><?php endif; ?>
-                                            <span class="dash-etiqueta dash-tipo"><?php echo HTML::chars($d['tipo']); ?></span>
-                                            <?php echo HTML::chars($d['cite_original']); ?>
-                                            <?php if ($d['nombre_destinatario'] != ''): ?>&middot; para <?php echo HTML::chars($d['nombre_destinatario']); ?><?php endif; ?>
-                                            &middot; <?php echo HTML::chars($d['fecha_creacion']); ?>
-                                        </span>
+                                        <i class="fa fa-pencil dash-editar"></i>
                                     </div>
-                                    <i class="fa fa-pencil dash-editar"></i>
+                                    <div class="dash-item-chips">
+                                        <?php if ($d['nur'] != ''): ?><a class="dash-hr" href="/route/trace/?hr=<?php echo urlencode($d['nur']); ?>" title="Ver seguimiento de la hoja de ruta"><i class="md md-label"></i> <?php echo HTML::chars($d['nur']); ?></a><?php endif; ?>
+                                        <span class="dash-etiqueta dash-tipo"><?php echo HTML::chars($d['tipo']); ?></span>
+                                    </div>
+                                    <div class="dash-item-detalle">
+                                        <i class="md md-description"></i> <?php echo HTML::chars($d['cite_original']); ?>
+                                        <span class="dash-fecha"><?php echo HTML::chars($d['fecha_creacion']); ?></span>
+                                    </div>
+                                    <?php if ($d['nombre_destinatario'] != ''): ?>
+                                        <div class="dash-item-detalle"><i class="md md-person"></i> Para <?php echo HTML::chars($d['nombre_destinatario']); ?></div>
+                                    <?php endif; ?>
                                 </div>
                             </li>
                         <?php endforeach; ?>
