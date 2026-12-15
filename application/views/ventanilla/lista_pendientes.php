@@ -57,7 +57,7 @@ $(function(){
     foreach ($pendientes as $d): ?>
         <tr>
             <td style="text-align: right;" >
-                <a href="/route/deriv/?hr=<?php echo HTML::chars($d['nur']);?>"><?php echo HTML::chars($d['nur']);?></a>            
+                <a href="/route/trace/?hr=<?php echo urlencode($d['nur']);?>" class="hr-pill" title="Ver seguimiento"><i class="md md-label"></i> <?php echo HTML::chars($d['nur']);?></a>            
             </td>
             <td class="codigo" align="center">
                 <a href="/document/detalle/?id=<?php echo $d['id'];?>" ><?php echo HTML::chars($d['cite_original']);?></a>               

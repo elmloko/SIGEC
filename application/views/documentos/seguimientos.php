@@ -633,7 +633,7 @@ $avatar = function ($nombre, $clase = '') use ($fotos, $iniciales) {
                 ?>
                 <article class="ms-hoja <?php echo $sit[2]; ?>">
                     <div class="ms-hoja-cab">
-                        <a class="ms-nur" href="<?php echo $e($trace); ?>"><?php echo $e($h['nur']); ?></a>
+                        <a class="ms-nur" href="<?php echo $e($trace); ?>" title="Ver seguimiento"><i class="md md-label"></i> <?php echo $e($h['nur']); ?></a>
                         <span class="ms-sit"><i class="fa <?php echo $sit[1]; ?>"></i> <?php echo $sit[3]; ?></span>
                         <?php if ((int) $h['creada']): ?><span class="ms-rol">La creaste</span><?php endif; ?>
                         <?php if ((int) $h['envios']): ?><span class="ms-rol">La derivaste<?php echo (int) $h['envios'] > 1 ? ' ' . (int) $h['envios'] . ' veces' : ''; ?></span><?php endif; ?>

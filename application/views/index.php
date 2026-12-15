@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // ===== datos derivados para la vista =====
 $dias_semana = array('domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado');
 $nombres_mes = array(1 => 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre');

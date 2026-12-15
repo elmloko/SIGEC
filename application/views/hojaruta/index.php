@@ -124,7 +124,7 @@ $('a.close, #fade, #cancelar').live('click', function(){ //When clicking on the 
     <tbody>
         <?php foreach($result as $n):?>
         <tr>
-            <td><a href="/route/trace/?hr=<?php echo HTML::chars($n['nur'])?>"><?php echo HTML::chars($n['nur']);?></a></td>           
+            <td><a href="/route/trace/?hr=<?php echo urlencode($n['nur'])?>" class="hr-pill" title="Ver seguimiento"><i class="md md-label"></i> <?php echo HTML::chars($n['nur']);?></a></td>           
             <td><b><?php echo HTML::chars($n['cite_original']);?></b></td>                        
             <td><?php echo HTML::chars($n['nombre_destinatario']);?><br/><b><?php echo HTML::chars($n['cargo_destinatario']);?></b></td>
             <td><?php echo HTML::chars($n['referencia']);?></td>                       

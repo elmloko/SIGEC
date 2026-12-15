@@ -698,7 +698,7 @@ $vacio = function ($v) {
                                 <span class="rc-hoy-txt">
                                     <b class="<?php echo $sinref ? 'sin' : ''; ?>"><?php echo $sinref ? 'Sin referencia' : $h($d['referencia']); ?></b>
                                     <small>
-                                        <a href="/route/trace/?hr=<?php echo urlencode($d['nur']); ?>" class="rc-hoy-nur"><?php echo $h($d['nur']); ?></a>
+                                        <a href="/route/trace/?hr=<?php echo urlencode($d['nur']); ?>" class="rc-hoy-nur" title="Ver seguimiento"><i class="md md-label"></i> <?php echo $h($d['nur']); ?></a>
                                         · <?php echo $h($d['institucion_remitente'] != '' ? $d['institucion_remitente'] : $d['nombre_remitente']); ?>
                                         <?php if ((int) $d['estado'] === 0): ?>
                                             <span class="rc-etq falta">sin derivar</span>

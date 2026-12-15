@@ -190,7 +190,7 @@ $cuantos = is_array($result) ? count($result) : count($result->as_array());
                     <tr>
                         <td>
                             <?php if (trim($d->nur) !== ''): ?>
-                                <a href="/route/trace/?hr=<?php echo urlencode($d->nur); ?>" target="_blank" class="el-nur" title="Ver seguimiento"><?php echo $h($d->nur); ?></a>
+                                <a href="/route/trace/?hr=<?php echo urlencode($d->nur); ?>" target="_blank" class="el-nur" title="Ver seguimiento"><i class="md md-label"></i> <?php echo $h($d->nur); ?></a>
                             <?php else: ?>
                                 <span style="color:#9aa4b2">sin hoja</span>
                             <?php endif; ?>
@@ -230,7 +230,7 @@ $cuantos = is_array($result) ? count($result) : count($result->as_array());
                     $clase = $dias >= 15 ? 'alto' : ($dias >= 5 ? 'medio' : '');
                     ?>
                     <tr>
-                        <td><a href="/route/trace/?hr=<?php echo urlencode($r->nur); ?>" target="_blank" class="el-nur" title="Ver seguimiento"><?php echo $h($r->nur); ?></a></td>
+                        <td><a href="/route/trace/?hr=<?php echo urlencode($r->nur); ?>" target="_blank" class="el-nur" title="Ver seguimiento"><i class="md md-label"></i> <?php echo $h($r->nur); ?></a></td>
                         <td>
                             <div class="el-ref"><?php echo $h($r->referencia); ?></div>
                             <small style="color:#8a94a3"><?php echo $h($r->codigo); ?></small>

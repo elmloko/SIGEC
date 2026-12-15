@@ -72,7 +72,7 @@ $("#theTable").colResizable({
             <td ><?php echo HTML::chars($d->referencia);?></td>
             
             <td align="right" valign="center" >
-                <a href="/route/deriv/?hr=<?php echo HTML::chars($d->nur);?>"><?php echo HTML::chars($d->nur);?></a>            
+                <a href="/route/trace/?hr=<?php echo urlencode($d->nur);?>" class="hr-pill" title="Ver seguimiento"><i class="md md-label"></i> <?php echo HTML::chars($d->nur);?></a>            
             </td>
             <td align="right" valign="center" ><?php echo Date::fecha_corta($d->fecha_creacion); ?>
              </td> 

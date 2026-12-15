@@ -32,7 +32,7 @@
             <tbody>
                 <?php foreach ($carpeta as $c): ?>
                     <tr>
-                        <td><a href="/route/trace/?hr=<?php echo HTML::chars($c['nur']) ?>"><?php echo HTML::chars($c['nur']); ?></a></td>
+                        <td><a href="/route/trace/?hr=<?php echo urlencode($c['nur']); ?>" class="hr-pill" title="Ver seguimiento"><i class="md md-label"></i> <?php echo HTML::chars($c['nur']); ?></a></td>
                         <td><?php echo HTML::chars($c['codigo']); ?></td>            
                         <td><?php echo HTML::chars($c['referencia']); ?></td>
                         <td><?php echo HTML::chars($c['observaciones']); ?></td>

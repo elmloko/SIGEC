@@ -357,7 +357,7 @@ $url = function ($estado) use ($q) {
                     <tr>
                         <td>
                             <?php if (trim($d['nur']) !== ''): ?>
-                                <a href="/route/trace/?hr=<?php echo urlencode($d['nur']); ?>" class="vl-nur" title="Ver seguimiento"><?php echo $h($d['nur']); ?></a>
+                                <a href="/route/trace/?hr=<?php echo urlencode($d['nur']); ?>" class="vl-nur" title="Ver seguimiento"><i class="md md-label"></i> <?php echo $h($d['nur']); ?></a>
                             <?php else: ?>
                                 <span style="color:#9aa4b2">sin hoja</span>
                             <?php endif; ?>

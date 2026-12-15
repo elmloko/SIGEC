@@ -122,7 +122,7 @@ $clase_dias = function ($dias) {
                         <?php if ($s->hijo == 1): ?>
                             <a href="/bandeja/agrupado/?hr=<?php echo urlencode($s->nur); ?>" class="bj-etiqueta bj-agrupado-tag">Agrupado</a>
                         <?php endif; ?>
-                        <a href="/route/trace/?hr=<?php echo urlencode($s->nur); ?>" class="bj-nur" title="Ver seguimiento"><?php echo HTML::chars($s->nur); ?></a>
+                        <a href="/route/trace/?hr=<?php echo urlencode($s->nur); ?>" class="bj-nur" title="Ver seguimiento"><i class="md md-label"></i> <?php echo HTML::chars($s->nur); ?></a>
                         <span class="bj-dias <?php echo $clase_dias((int) $s->dias); ?>" title="Días sin que el destinatario la reciba"><?php echo (int) $s->dias == 1 ? '1 día' : (int) $s->dias . ' días'; ?></span>
                     </div>
                     <span class="bj-item-titulo"><a href="/document/detalle/<?php echo $s->id_doc; ?>"><?php echo HTML::chars($s->referencia); ?></a></span>

@@ -414,7 +414,7 @@ $n = function ($v) {
                     <tr>
                         <td>
                             <?php if ($h['nur'] != ''): ?>
-                                <a href="/route/trace/?hr=<?php echo urlencode($h['nur']); ?>" class="hl-nur" title="Ver seguimiento"><?php echo HTML::chars($h['nur']); ?></a>
+                                <a href="/route/trace/?hr=<?php echo urlencode($h['nur']); ?>" class="hl-nur" title="Ver seguimiento"><i class="md md-label"></i> <?php echo HTML::chars($h['nur']); ?></a>
                             <?php else: ?>
                                 <span class="hl-sin-nur">Sin hoja de ruta</span>
                             <?php endif; ?>

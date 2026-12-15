@@ -44,7 +44,7 @@ $(function(){
     <tbody>
         <?php foreach($documentos as $n):?>
         <tr>
-            <td><?php echo HTML::anchor('route/deriv/?hr='. $n['id_nur'],$n['nur']);?></td>
+            <td><?php echo '<a href="/route/trace/?hr='.urlencode($n['nur']).'" class="hr-pill" title="Ver seguimiento"><i class="md md-label"></i> '.HTML::chars($n['nur']).'</a>';?></td>
             <td><?php echo HTML::chars($n['proceso']);?></td>
             <td><b><?php echo $n['citeOriginal'];?></b></td>
             <td><b><?php echo HTML::chars($n['codigo']);?></b></td>            

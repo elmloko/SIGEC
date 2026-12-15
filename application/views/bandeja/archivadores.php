@@ -244,70 +244,94 @@ foreach ($destinos as $d) {
         background: #123E73;
         color: #fff;
     }
-    /* tabla */
-    table.ar-tabla {
-        width: 100%;
-        margin: 0;
-        border-collapse: collapse;
-        table-layout: fixed;
-    }
-    .ar-tabla th {
-        padding: 9px 12px;
-        border-bottom: 1px solid #E3E8EF;
+    /* lista de tarjetas */
+    .ar-lista-cab {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 18px;
         background: #F7F9FC;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .03em;
-        text-transform: uppercase;
+        border-bottom: 1px solid #E3E8EF;
+        font-size: 12px;
+        font-weight: 600;
         color: #6b7686;
-        text-align: left;
     }
-    .ar-tabla td {
-        padding: 10px 12px;
-        border-bottom: 1px solid #F1F4F8;
-        font-size: 12.5px;
-        color: #334155;
-        vertical-align: top;
-        word-wrap: break-word;
+    .ar-lista-cab label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-weight: 600;
+        cursor: pointer;
     }
-    .ar-tabla tbody tr:hover td {
-        background: #F7FAFD;
+    .ar-lista {
+        margin: 0;
+        padding: 12px;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: #F3F5F8;
+        border-radius: 0 0 14px 14px;
     }
-    .ar-tabla tr.marcada td {
-        background: #F2F7FD;
+    .ar-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 14px 16px;
+        border: 1px solid #E6EAF0;
+        border-left: 4px solid #E6EAF0;
+        border-radius: 12px;
+        background: #fff;
+        transition: box-shadow .15s, border-color .15s;
     }
-    .ar-tabla input[type=checkbox] {
+    .ar-item:hover {
+        border-left-color: #FECB34;
+        box-shadow: 0 3px 10px rgba(18, 62, 115, .10);
+    }
+    .ar-item.marcada {
+        border-color: #BFD3EC;
+        border-left-color: #1A549A;
+        background: #F5F9FE;
+    }
+    .ar-item input[type=checkbox],
+    .ar-lista-cab input[type=checkbox] {
+        flex: 0 0 auto;
         width: 16px;
         height: 16px;
         margin: 2px 0 0;
         cursor: pointer;
     }
-    .ar-nur {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 6px;
-        background: #EEF3FA;
-        color: #1A549A;
-        font-family: Consolas, "Courier New", monospace;
-        font-size: 11.5px;
-        font-weight: 700;
-        text-decoration: none;
+    .ar-item-cuerpo {
+        flex: 1 1 auto;
+        min-width: 0;
     }
-    .ar-nur:hover {
-        background: #1A549A;
-        color: #fff;
-        text-decoration: none;
+    .ar-item-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
     }
-    .ar-ref b {
-        display: block;
-        font-weight: 600;
-        color: #1f2937;
-    }
-    .ar-ref small {
-        display: block;
-        margin-top: 1px;
-        font-size: 11px;
+    .ar-item-cite {
+        font-size: 12px;
         color: #8a94a3;
+    }
+    .ar-item-fecha {
+        margin-left: auto;
+        font-size: 12px;
+        color: #6b7686;
+        white-space: nowrap;
+    }
+    .ar-item-fecha .fa {
+        margin-right: 4px;
+        color: #A3ADBB;
+    }
+    .ar-item-titulo {
+        margin: 8px 0 0;
+        font-size: 14.5px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #1f2937;
     }
     /* la observacion se recorta a dos lineas; un clic la despliega */
     .ar-obs {
@@ -315,46 +339,69 @@ foreach ($destinos as $d) {
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        margin-top: 4px;
-        padding: 4px 8px;
-        border-radius: 6px;
-        background: #F7F9FC;
-        font-size: 11.5px;
+        margin-top: 8px;
+        padding: 6px 10px;
+        border-left: 3px solid #FECB34;
+        border-radius: 4px 8px 8px 4px;
+        background: #FFFBEB;
+        font-size: 12.5px;
         color: #4a5566;
         cursor: pointer;
     }
     .ar-obs.abierta {
         display: block;
     }
+    .ar-obs .fa {
+        margin-right: 4px;
+        color: #C99A1B;
+    }
+    .ar-item-pie {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 14px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px dashed #E6EAF0;
+    }
+    .ar-quien {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 12.5px;
+        color: #4a5566;
+    }
+    .ar-quien .md {
+        flex: 0 0 auto;
+        font-size: 17px;
+        color: #A3ADBB;
+    }
     .ar-quien b {
-        display: block;
         font-weight: 600;
         color: #1f2937;
     }
-    .ar-quien small,
-    .ar-fecha small {
+    .ar-quien small {
         display: block;
-        font-size: 11px;
+        font-size: 11.5px;
         color: #8a94a3;
     }
     .ar-acc {
         display: flex;
-        flex-direction: column;
-        gap: 5px;
+        flex-wrap: wrap;
+        gap: 6px;
     }
     .ar-acc a {
-        display: flex;
-        width: 100%;
-        box-sizing: border-box;
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
         gap: 5px;
-        height: 27px;
-        padding: 0 9px;
+        height: 28px;
+        padding: 0 11px;
         border: 1px solid #D5DCE6;
-        border-radius: 7px;
+        border-radius: 8px;
         background: #fff;
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 600;
         color: #1A549A;
         text-decoration: none;
@@ -711,25 +758,29 @@ foreach ($destinos as $d) {
                 marcarSeleccion();
                 return;
             }
-            var html = '<table class="ar-tabla"><colgroup><col style="width:38px"><col style="width:122px"><col><col style="width:19%"><col style="width:96px"><col style="width:122px"></colgroup>' +
-                    '<thead><tr><th><input type="checkbox" id="ar-todos" title="Seleccionar todos"></th><th>Hoja de ruta</th><th>Documento</th><th>Lo envió</th><th>Archivado</th><th></th></tr></thead><tbody>';
+            var html = '<div class="ar-lista-cab"><label><input type="checkbox" id="ar-todos"> Seleccionar todos</label></div><ul class="ar-lista">';
             lista.forEach(function (f) {
                 var ref = $.trim((f.referencia || '').replace(/\./g, ''));
-                html += '<tr data-seg="' + f.seg + '">' +
-                        '<td><input type="checkbox" class="ar-chk" value="' + f.seg + '"></td>' +
-                        '<td><a class="ar-nur" href="/route/trace/?hr=' + encodeURIComponent(f.nur) + '" target="_blank">' + resaltar(f.nur, p) + '</a></td>' +
-                        '<td class="ar-ref"><b>' + (ref ? resaltar(f.referencia, p) : '<span style="color:#9aa4b2;font-style:italic;font-weight:400">Sin referencia</span>') + '</b>' +
-                        '<small>' + resaltar(f.cite_original || f.codigo || '', p) + '</small>' +
-                        (f.observaciones ? '<span class="ar-obs"><i class="fa fa-comment-o"></i> ' + resaltar(f.observaciones, p) + '</span>' : '') + '</td>' +
-                        '<td class="ar-quien"><b>' + resaltar(f.nombre_emisor || '', p) + '</b><small>' + resaltar(f.de_oficina || '', p) + '</small></td>' +
-                        '<td class="ar-fecha">' + esc((f.archivado || '').split(' ')[0]) + '<small>recibido ' + esc(f.recibido || '') + '</small></td>' +
-                        '<td><div class="ar-acc">' +
+                var cite = f.cite_original || f.codigo || '';
+                html += '<li class="ar-item" data-seg="' + f.seg + '">' +
+                        '<input type="checkbox" class="ar-chk" value="' + f.seg + '">' +
+                        '<div class="ar-item-cuerpo">' +
+                        '<div class="ar-item-top">' +
+                        '<a class="ar-nur" href="/route/trace/?hr=' + encodeURIComponent(f.nur) + '" target="_blank" title="Ver seguimiento"><i class="md md-label"></i> ' + resaltar(f.nur, p) + '</a>' +
+                        (cite ? '<span class="ar-item-cite">' + resaltar(cite, p) + '</span>' : '') +
+                        '<span class="ar-item-fecha" title="Archivado"><i class="fa fa-archive"></i>' + esc((f.archivado || '').split(' ')[0]) + '</span>' +
+                        '</div>' +
+                        '<div class="ar-item-titulo">' + (ref ? resaltar(f.referencia, p) : '<span style="color:#9aa4b2;font-style:italic;font-weight:400">Sin referencia</span>') + '</div>' +
+                        (f.observaciones ? '<div class="ar-obs" title="Clic para ver completo"><i class="fa fa-comment-o"></i>' + resaltar(f.observaciones, p) + '</div>' : '') +
+                        '<div class="ar-item-pie">' +
+                        '<div class="ar-quien"><i class="md md-person"></i><div><b>' + resaltar(f.nombre_emisor || '', p) + '</b><small>' + resaltar(f.de_oficina || '', p) + ' · recibido ' + esc(f.recibido || '') + '</small></div></div>' +
+                        '<div class="ar-acc">' +
                         '<a href="/route/trace/?hr=' + encodeURIComponent(f.nur) + '" target="_blank"><i class="fa fa-eye"></i> Ver</a>' +
                         '<a href="#" class="mover-uno" data-seg="' + f.seg + '"><i class="fa fa-share"></i> Mover</a>' +
                         '<a href="/bandeja/unarchive/' + f.seg + '" class="sacar" title="Vuelve a sus pendientes"><i class="fa fa-undo"></i> Desarchivar</a>' +
-                        '</div></td></tr>';
+                        '</div></div></div></li>';
             });
-            $('#ar-cuerpo').html(html + '</tbody></table>');
+            $('#ar-cuerpo').html(html + '</ul>');
             marcarSeleccion();
         }
         var tq = null;
@@ -748,7 +799,7 @@ foreach ($destinos as $d) {
             var sel = seleccionados();
             $('#ar-sel').toggleClass('ver', sel.length > 0);
             $('#ar-sel-txt').text(sel.length + ' seleccionado' + (sel.length === 1 ? '' : 's'));
-            $('.ar-tabla tbody tr').each(function () {
+            $('.ar-item').each(function () {
                 $(this).toggleClass('marcada', $(this).find('.ar-chk').is(':checked'));
             });
             var total = $('.ar-chk').length;
