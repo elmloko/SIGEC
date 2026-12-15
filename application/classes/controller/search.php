@@ -153,7 +153,9 @@ class Controller_Search extends Controller_DefaultTemplate {
         $db = Database::instance();
         // valores del usuario siempre escapados por la base de datos (antes se concatenaban tal cual: inyeccion SQL)
         $like = function ($valor) use ($db) {
-            return $db->escape('%' . trim($valor) . '%');
+            // "N°" (grado), "Nº" (ordinal) y "No." se tratan igual: en la BD los cites se guardaron con "Nº"
+            $valor = preg_replace('/\bN\s*(?:[°º˚]|o\.)\s*/iu', 'N_ ', trim($valor));
+            return $db->escape('%' . $valor . '%');
         };
         $fecha = function ($valor) {
             $valor = trim($valor);

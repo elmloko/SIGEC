@@ -158,8 +158,10 @@ RESTA2_FECHAS(s.fecha_recepcion,s.fecha_emision) AS dias_recepcion
         $w = array("d.original = '1'");
         $q = trim((string) Arr::get($f, 'q', ''));
         if ($q !== '') {
-            $w[] = '(d.nur LIKE :q OR d.cite_original LIKE :q OR d.referencia LIKE :q OR d.nombre_destinatario LIKE :q OR u.nombre LIKE :q)';
-            $params[':q'] = '%' . $q . '%';
+            $w[] = '(d.nur LIKE :q OR d.cite_original LIKE :q OR d.referencia LIKE :q OR d.nombre_destinatario LIKE :q OR u.nombre LIKE :q
+                    OR EXISTS (SELECT 1 FROM documentos x WHERE x.nur = d.nur AND x.original = 0 AND x.cite_original LIKE :q))';
+            // "N°", "Nº" y "No." se tratan igual (en la BD los cites tienen "Nº")
+            $params[':q'] = '%' . preg_replace('/\bN\s*(?:[°º˚]|o\.)\s*/iu', 'N_ ', $q) . '%';
         }
         if ((int) Arr::get($f, 'anio', 0) > 0) {
             $w[] = 'd.fecha_creacion >= :desde AND d.fecha_creacion < :hasta';
