@@ -294,9 +294,21 @@ class Controller_Print extends Controller
                     }
                     $baja = max(0, $baja + 1 - 10); // lo que crece respecto del recuadro normal (10 mm)
                 }
-                // lo que baja se le quita a los 3 recuadros de proveido de la primera hoja, para que sigan entrando
-                $menos = array(1 => (int) ceil($baja / 3), 2 => (int) ceil(($baja - ceil($baja / 3)) / 2));
-                $menos[3] = $baja - $menos[1] - $menos[2];
+// la referencia puede tener varias lineas: su recuadro crece segun las que necesite
+                $pdf->SetFont('helvetica', '', 7);
+                $lineas_ref = array();
+                foreach (preg_split('/\r\n|\r|\n/', trim($rs->referencia)) as $parrafo) {
+                    if (trim($parrafo) != '') {
+                        // windows-1252 para que los guiones largos y comillas no salgan como "?"
+                        $parrafo = iconv('UTF-8', 'windows-1252//TRANSLIT//IGNORE', $parrafo);
+                        $lineas_ref = array_merge($lineas_ref, $this->partir_texto($pdf, $parrafo, 172));
+                    }
+                }
+                $alto_ref = max(10, count($lineas_ref) * 3.5 + 2);
+                // todo lo que baja se le quita a los 3 recuadros de proveido de la primera hoja, para que sigan entrando
+                $corre = $baja + $alto_ref - 10;
+                $menos = array(1 => (int) ceil($corre / 3), 2 => (int) ceil($corre / 3));
+                $menos[3] = $corre - $menos[1] - $menos[2];
                 if ($extra_a) {
                     $this->destinatarios_hr($pdf, $filas_a, 10 + $baja);
                 } elseif (strlen(trim($rs->cargo_destinatario)) == 0) {
@@ -321,23 +333,21 @@ class Controller_Print extends Controller
                 //proceso
                 //fecha
 
-                $pdf->SetXY(10, 59 + $baja);
+                $y_ref = 59 + $baja;
+                $pdf->Line(10, $y_ref, 210, $y_ref);
+                $pdf->Line(10, $y_ref, 10, $y_ref + $alto_ref);
+                $pdf->Line(210, $y_ref, 210, $y_ref + $alto_ref);
+                $pdf->SetXY(10, $y_ref);
                 $pdf->SetFont('helvetica', '', 8);
-                $pdf->Cell(25, 10, 'REFERENCIA:', 'LT', FALSE, 'L');
+                $pdf->Cell(25, 10, 'REFERENCIA:', 0, FALSE, 'L');
                 $pdf->SetFont('helvetica', '', 7);
-                if (strlen($rs->referencia) > 121) {
-                    //$pdf->SetFont('helvetica', '', 6);
-                    if (strlen($rs->referencia) > 240)
-                        $text = substr($rs->referencia, 0, 240) . '..';
-                    else
-                        $text = $rs->referencia;
-                    $pdf->MultiCell(175, 5, utf8_decode($text), 'TR', 'L');
-                    $pdf->Ln(1);
-                } else {
-                    $pdf->Cell(175, 10, utf8_decode($rs->referencia), 'TR', 'L');
-                    $pdf->Ln(10);
+                $y_linea = $y_ref + ($alto_ref - count($lineas_ref) * 3.5) / 2;
+                foreach ($lineas_ref as $linea) {
+                    $pdf->SetXY(35, $y_linea);
+                    $pdf->Cell(175, 3.5, $linea, 0, FALSE, 'L');
+                    $y_linea += 3.5;
                 }
-
+                $pdf->SetXY(10, $y_ref + $alto_ref);
                 $pdf->SetFont('helvetica', '', 8);
                 $pdf->Cell(25, 5, 'PROCESO', 'LTB', FALSE, 'l');
                 $pdf->Cell(47, 5, utf8_decode($rs->proceso), 'TRB', 'L');
@@ -347,7 +357,7 @@ class Controller_Print extends Controller
                 $pdf->Cell(20, 5, 'HOJAS : ' . $rs->hojas, 1, FALSE, 'L');
                 $pdf->Ln(10);
                 //primera pagina
-                $pdf->SetXY(10, 70 + $baja);
+                $pdf->SetXY(10, 70 + $corre);
                 $t = 0;
                 $proveidos = $this->agrupar_proveidos($modelo->proveidos($nur));
 
