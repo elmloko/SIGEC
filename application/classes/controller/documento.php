@@ -152,12 +152,12 @@ class Controller_Documento extends Controller_DefaultTemplate {
             'copias' => $largo('copias'),
             'referencia' => $largo('referencia'),
         );
-        for ($i = 1; $i <= Vias::MAXIMO; $i++) {
-            $sufijo = $i == 1 ? '' : $i;
-            $campos['via' . $sufijo] = $largo('nombre_via');
-            $campos['cargovia' . $sufijo] = $largo('cargo_via');
-        }
-        // el nombre del destinatario es mediumtext: no necesita limite
+        // documento-form.js aplica estos limites a todas las filas VIA / A, tambien las nuevas
+        $campos['via'] = $largo('nombre_via');
+        $campos['cargovia'] = $largo('cargo_via');
+        // el nombre del destinatario es mediumtext: no necesita limite; los adicionales si (varchar 255)
+        $campos['destinatario2'] = 255;
+        $campos['cargo_des2'] = min(255, $largo('cargo_destinatario'));
         return array_filter($campos);
     }
 
@@ -276,8 +276,9 @@ class Controller_Documento extends Controller_DefaultTemplate {
 
                 $documento->codigo = $codigo;
                 $documento->cite_original = $codigo;
-                $documento->nombre_destinatario = $_POST['destinatario']; //
-                $documento->cargo_destinatario = $_POST['cargo_des'];
+                list($para, $paras_extra) = Paras::del_post($_POST);
+                $documento->nombre_destinatario = $para['nombre'];
+                $documento->cargo_destinatario = $para['cargo'];
                 $documento->institucion_destinatario = $_POST['institucion_des'];
                 $documento->nombre_remitente = $_POST['remitente'];
                 $documento->cargo_remitente = $_POST['cargo_rem'];
@@ -292,6 +293,7 @@ class Controller_Documento extends Controller_DefaultTemplate {
                 $documento->id_entidad = $this->user->id_entidad;
                 $documento->nur = ''; // evita error "Field 'nur' doesn't have a default value"; se sobreescribe abajo si se asigna hoja de ruta
                 Vias::guardar($documento, Vias::del_post($_POST)); // guarda el documento con sus VIA
+                Paras::guardar_extra($documento, $paras_extra);
                 //si se creo el documento entonces
                 //guardamos en vitacora
                 $accion = $this->user->nombre.' generó el documento : <b>' . $documento->cite_original . '</b>';
@@ -478,9 +480,9 @@ class Controller_Documento extends Controller_DefaultTemplate {
             }
             //si se envia los datos modificados entonces guardamamos
             if (isset($_POST['referencia'])) {
-                $documento->nombre_destinatario = $_POST['destinatario'];
-                ; //
-                $documento->cargo_destinatario = $_POST['cargo_des'];
+                list($para, $paras_extra) = Paras::del_post($_POST);
+                $documento->nombre_destinatario = $para['nombre'];
+                $documento->cargo_destinatario = $para['cargo'];
                 $documento->institucion_destinatario = $_POST['institucion_des'];
                 $documento->nombre_remitente = $_POST['remitente'];
                 $documento->cargo_remitente = $_POST['cargo_rem'];
@@ -503,6 +505,7 @@ class Controller_Documento extends Controller_DefaultTemplate {
                     $error_tipo = $aviso_largo;
                 } else {
                     Vias::guardar($documento, $vias); // guarda el documento con sus VIA
+                    Paras::guardar_extra($documento, $paras_extra);
                     $mensajes['Modificado!'] = 'El documento se modifico correctamente.';
                     $this->save($this->user->id_entidad, $this->user->id, $this->user->nombre.', modificó el documento: <b>' . $documento->cite_original . '</b>');
                 }

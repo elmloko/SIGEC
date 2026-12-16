@@ -3,10 +3,6 @@
 .gd-fila.via2 {
     display: none;
 }
-.gd-otro-via {
-    margin-left: 10px;
-    white-space: nowrap;
-}
 .gd-card {
     background: #fff;
     border-radius: 12px;
@@ -457,4 +453,79 @@ div#vias ul li.oficinas {
 .gd-sugerencias li:hover,
 .gd-sugerencias li.activo {
     background: #EEF4FB;
+}
+
+/* botones de las filas A / VIA: agregar (azul), quitar (rojo), limpiar (gris) */
+.gd-ayuda {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+.gd-otro-para,
+.gd-otro-via,
+.gd-limpiar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: background .15s, color .15s, border-color .15s;
+}
+.gd-otro-para,
+.gd-otro-via {
+    margin: 2px 0 0 8px;
+    border-color: var(--correos-azul, #1A549A);
+    background: var(--correos-azul-suave, #EAF1F9);
+    color: var(--correos-azul-oscuro, #123E73);
+}
+.gd-otro-para:hover,
+.gd-otro-para:focus,
+.gd-otro-via:hover,
+.gd-otro-via:focus {
+    background: var(--correos-azul, #1A549A);
+    color: #fff;
+    text-decoration: none;
+}
+.gd-limpiar {
+    margin-left: auto;
+    border-color: var(--correos-borde, #DCE3EC);
+    background: #fff;
+    color: #6b7686;
+}
+.gd-limpiar:hover,
+.gd-limpiar:focus {
+    border-color: #9aa4b2;
+    background: #F3F5F8;
+    color: #2d3748;
+    text-decoration: none;
+}
+.gd-limpiar.gd-quitar {
+    border-color: #F1B5B0;
+    background: #FDECEA;
+    color: #B3261E;
+}
+.gd-limpiar.gd-quitar:hover,
+.gd-limpiar.gd-quitar:focus {
+    border-color: #D32F2F;
+    background: #D32F2F;
+    color: #fff;
+}
+/* gancho que une cada fila adicional con la de arriba */
+@media (min-width: 768px) {
+    .gd-fila-para .gd-etiqueta:empty:before,
+    .gd-fila-via .gd-etiqueta:empty:before {
+        content: '';
+        display: block;
+        width: 22px;
+        height: 14px;
+        margin-left: 14px;
+        border-left: 2px solid var(--correos-azul, #1A549A);
+        border-bottom: 2px solid var(--correos-azul, #1A549A);
+        border-radius: 0 0 0 8px;
+    }
 }

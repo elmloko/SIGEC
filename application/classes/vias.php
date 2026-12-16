@@ -3,15 +3,12 @@
 defined('SYSPATH') or die('No direct script access.');
 
 /**
- * VIA de un documento (hasta Vias::MAXIMO).
+ * VIA de un documento (sin limite de personas).
  *
  * El primer VIA se guarda en documentos.nombre_via / cargo_via, como siempre, para que las pantallas,
  * busquedas y documentos antiguos sigan funcionando. Los VIA 2 en adelante se guardan en documentos_vias.
  */
 class Vias {
-
-    const MAXIMO = 3;
-
     /**
      * Lista de VIA del documento: array(array('nombre' => .., 'cargo' => ..), ...), sin vacios.
      */
@@ -39,8 +36,7 @@ class Vias {
     public static function del_post($post)
     {
         $vias = array();
-        for ($i = 1; $i <= self::MAXIMO; $i++) {
-            $sufijo = $i == 1 ? '' : $i;
+        for ($i = 1, $sufijo = ''; isset($post['via' . $sufijo]); $sufijo = ++$i) {
             $nombre = trim(Arr::get($post, 'via' . $sufijo, ''));
             if ($nombre != '') {
                 $vias[] = array('nombre' => $nombre, 'cargo' => trim(Arr::get($post, 'cargovia' . $sufijo, '')));
@@ -54,7 +50,6 @@ class Vias {
      */
     public static function guardar($documento, $vias)
     {
-        $vias = array_slice($vias, 0, self::MAXIMO);
         $primero = $vias ? array_shift($vias) : array('nombre' => '', 'cargo' => '');
         $documento->nombre_via = $primero['nombre'];
         $documento->cargo_via = $primero['cargo'];

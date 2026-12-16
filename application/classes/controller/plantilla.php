@@ -105,6 +105,9 @@ class Controller_plantilla extends Controller {
                 exit;
             }
 
+            // destinatarios "A" adicionales
+            $TBS->Source = Paras::en_plantilla($TBS->Source, Paras::extra($documento));
+
             $TBS->MergeBlock('a', $data);
             // plantillas con VIA: el bloque [v.nombre] / [v.cargo] se repite por cada VIA
             if ($documento->nombre_via != '') {

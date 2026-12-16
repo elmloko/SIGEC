@@ -13,8 +13,10 @@ var $cargo;
 var GdLimites = {
     aplicar: function (form, largos) {
         var $form = $(form);
-        $.each(largos || {}, function (nombre, max) {
-            $form.find('[name="' + nombre + '"]').not('[type=hidden]').attr('maxlength', max);
+        this.largos = largos || {};
+        var porClase = {via: '.gd-via', cargovia: '.gd-cargovia', destinatario2: '.gd-para', cargo_des2: '.gd-cargopara'};
+        $.each(this.largos, function (nombre, max) {
+            $form.find(porClase[nombre] || '[name="' + nombre + '"]').not('[type=hidden]').attr('maxlength', max);
         });
         function revisar(campo) {
             var $c = $(campo), max = parseInt($c.attr('maxlength'), 10);
@@ -84,48 +86,92 @@ $(function () {
     if (!$('#destinatario').length) {
         return;
     }
-    var nombres = {destinatario: 'A (destinatario)', via: 'VÍA', via2: 'VÍA 2', via3: 'VÍA 3'};
+    // campos de nombre de las filas A y VIA, y el cargo que acompaña a cada uno
+    var CAMPOS_NOMBRE = '#destinatario, .gd-para, .gd-via';
+    var CAMPOS = CAMPOS_NOMBRE + ', #cargo_des, .gd-cargopara, .gd-cargovia';
+
+    function parDe($elemento) {
+        var $fila = $elemento.closest('.gd-fila');
+        return {nombre: $fila.find(CAMPOS_NOMBRE).first(), cargo: $fila.find('#cargo_des, .gd-cargopara, .gd-cargovia').first()};
+    }
 
     function marcarDestino($campo, $campoCargo) {
         $this = $campo;
         $cargo = $campoCargo;
         $('.gd-fila').removeClass('gd-objetivo');
-        $campo.closest('.gd-fila').addClass('gd-objetivo');
-        $('#gd-objetivo-texto').text(nombres[$campo.attr('id')] || 'A (destinatario)');
+        var $fila = $campo.closest('.gd-fila').addClass('gd-objetivo');
+        var texto = 'A (destinatario)';
+        if ($fila.hasClass('gd-fila-via')) {
+            var n = $('.gd-fila-via').index($fila);
+            texto = n ? 'VÍA ' + (n + 1) : 'VÍA';
+        } else if ($fila.hasClass('gd-fila-para')) {
+            texto = 'A (destinatario ' + ($('.gd-fila-para').index($fila) + 2) + ')';
+        }
+        $('#gd-objetivo-texto').text(texto);
     }
 
-    $('#destinatario, #cargo_des').focus(function () {
-        marcarDestino($('#destinatario'), $('#cargo_des'));
-    });
-    // cada fila VIA (via / cargovia, via2 / cargovia2, ...)
-    $('.gd-fila-via').each(function () {
-        var $via = $(this).find('.gd-via'), $cargoVia = $(this).find('.gd-cargovia');
-        $via.add($cargoVia).focus(function () {
-            marcarDestino($via, $cargoVia);
-        });
+    $(document).on('focus', CAMPOS, function () {
+        var par = parDe($(this));
+        marcarDestino(par.nombre, par.cargo);
     });
     marcarDestino($('#destinatario'), $('#cargo_des'));
 
-    // "Agregar otro VIA": muestra la siguiente fila oculta; el enlace solo queda en la ultima fila visible
-    function filasVia(mostradas) {
-        return $('.gd-fila-via').filter(function () {
-            return (this.style.display !== 'none') === mostradas;
+    // el boton "Agregar otro" solo queda en la ultima fila de cada grupo (A y VIA)
+    function enlacesAgregar() {
+        $('.gd-otro-para, .gd-otro-via').hide();
+        var $ultimaA = $('.gd-fila-para').length ? $('.gd-fila-para').last() : $('#destinatario').closest('.gd-fila');
+        $ultimaA.find('.gd-otro-para').show();
+        $('.gd-fila-via').last().find('.gd-otro-via').show();
+    }
+
+    // nombres e ids correlativos (destinatario2, destinatario3... / via, via2...), como los lee el servidor
+    function numerar() {
+        var poner = function ($campo, nombre) {
+            $campo.attr({name: nombre, id: nombre});
+        };
+        $('.gd-fila-para').each(function (i) {
+            poner($(this).find('.gd-para'), 'destinatario' + (i + 2));
+            poner($(this).find('.gd-cargopara'), 'cargo_des' + (i + 2));
+        });
+        $('.gd-fila-via').each(function (i) {
+            var sufijo = i ? i + 1 : '';
+            poner($(this).find('.gd-via'), 'via' + sufijo);
+            poner($(this).find('.gd-cargovia'), 'cargovia' + sufijo);
         });
     }
-    function enlacesOtroVia() {
-        var $mostradas = filasVia(true);
-        $('.gd-otro-via').hide();
-        if ($mostradas.length < $('.gd-fila-via').length) {
-            $mostradas.last().find('.gd-otro-via').show();
-        }
+
+    // fila nueva a partir del molde, despues de la ultima de su grupo
+    function agregarFila($molde, $despuesDe) {
+        var $fila = $($.trim($molde.html())).insertAfter($despuesDe);
+        var largos = GdLimites.largos || {};
+        $.each({'.gd-via': 'via', '.gd-cargovia': 'cargovia', '.gd-para': 'destinatario2', '.gd-cargopara': 'cargo_des2'}, function (clase, nombre) {
+            if (largos[nombre]) {
+                $fila.find(clase).attr('maxlength', largos[nombre]);
+            }
+        });
+        numerar();
+        enlacesAgregar();
+        $fila.find(CAMPOS_NOMBRE).focus();
     }
-    $('.gd-otro-via').click(function () {
-        var $fila = filasVia(false).first().show();
-        enlacesOtroVia();
-        $fila.find('.gd-via').focus();
+
+    function quitarFila($fila) {
+        $fila.remove();
+        numerar();
+        enlacesAgregar();
+        marcarDestino($('#destinatario'), $('#cargo_des'));
+        $('#destinatario').trigger('change'); // para el aviso de "cambios sin guardar"
+    }
+
+    $(document).on('click', '.gd-otro-para', function () {
+        var $ultima = $('.gd-fila-para').length ? $('.gd-fila-para').last() : $('#destinatario').closest('.gd-fila');
+        agregarFila($('#gd-molde-para'), $ultima);
         return false;
     });
-    enlacesOtroVia();
+    $(document).on('click', '.gd-otro-via', function () {
+        agregarFila($('#gd-molde-via'), $('.gd-fila-via').last());
+        return false;
+    });
+    enlacesAgregar();
 
     $(document).on('click', 'a.destino1', function () {
         $this.val($(this).attr('nombre')).trigger('change');
@@ -199,14 +245,10 @@ $(function () {
         $sug.css({top: o.top + $campo.outerHeight() + 2, left: o.left, width: Math.max($campo.outerWidth() * 2, 280)}).show();
     }
 
-    $.each([['#destinatario', '#cargo_des'], ['#via', '#cargovia'], ['#via2', '#cargovia2'], ['#via3', '#cargovia3']], function (i, par) {
-        var $campo = $(par[0]), $campoCargo = $(par[1]);
-        if (!$campo.length) {
-            return;
-        }
-        $campo.on('input', function () {
-            mostrarSugerencias($campo, $campoCargo);
-        }).on('keydown', function (e) {
+    $(document).on('input', CAMPOS_NOMBRE, function () {
+            var par = parDe($(this));
+            mostrarSugerencias(par.nombre, par.cargo);
+        }).on('keydown', CAMPOS_NOMBRE, function (e) {
             if (!$sug.is(':visible')) {
                 return;
             }
@@ -226,10 +268,9 @@ $(function () {
             if (e.which === 27) {
                 cerrarSugerencias();
             }
-        }).on('blur', function () {
+        }).on('blur', CAMPOS_NOMBRE, function () {
             setTimeout(cerrarSugerencias, 150);
         });
-    });
     // mousedown para elegir antes de que el blur cierre la lista
     $sug.on('mousedown', 'li', function () {
         elegirSugerencia($(this));
@@ -237,39 +278,16 @@ $(function () {
     });
     $(window).on('resize scroll', cerrarSugerencias);
 
-    // limpiar una fila (destinatario o via)
-    $('.gd-limpiar').click(function () {
+    // "Limpiar" vacia la primera fila; "Quitar" elimina una fila adicional
+    $(document).on('click', '.gd-limpiar', function () {
         var $fila = $(this).closest('.gd-fila');
-        if ($fila.hasClass('gd-fila-via')) {
-            quitarVia($fila);
+        if ($(this).hasClass('gd-quitar')) {
+            quitarFila($fila);
         } else {
             $fila.find('input[type=text]').val('').trigger('change');
         }
         return false;
     });
-
-    // quita un VIA: los siguientes suben una fila y las filas que quedan vacias (salvo la primera) se ocultan
-    function quitarVia($quitar) {
-        var $filas = $('.gd-fila-via'), restantes = [];
-        $filas.not($quitar).each(function () {
-            var nombre = $(this).find('.gd-via').val(), cargo = $(this).find('.gd-cargovia').val();
-            if ($.trim(nombre) !== '' || $.trim(cargo) !== '') {
-                restantes.push([nombre, cargo]);
-            }
-        });
-        $filas.each(function (i) {
-            var v = restantes[i] || ['', ''];
-            $(this).find('.gd-via').val(v[0]);
-            $(this).find('.gd-cargovia').val(v[1]).trigger('change');
-            $(this).toggle(i === 0 || i < restantes.length);
-        });
-        enlacesOtroVia();
-        // la libreta completa la primera fila VIA que quedo vacia
-        var $vacia = $filas.eq(Math.min(restantes.length, $filas.length - 1));
-        if ($vacia.find('.gd-via').val() === '') {
-            marcarDestino($vacia.find('.gd-via'), $vacia.find('.gd-cargovia'));
-        }
-    }
 
     // buscador de la libreta
     $('#gd-buscar').on('keyup search', function () {

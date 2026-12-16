@@ -312,6 +312,12 @@ foreach ($archivo as $a) {
                         <?php if (trim($d->institucion_destinatario) != ''): ?><span class="text-muted"><?php echo HTML::chars($d->institucion_destinatario); ?></span><?php endif; ?>
                     </td>
                 </tr>
+                <?php foreach (Paras::extra($d) as $p): ?>
+                    <tr>
+                        <th>A</th>
+                        <td><?php echo HTML::chars($p['nombre']); ?><b><?php echo HTML::chars($p['cargo']); ?></b></td>
+                    </tr>
+                <?php endforeach; ?>
                 <?php foreach (Vias::de($d) as $v): ?>
                     <tr>
                         <th>Vía</th>
