@@ -19,7 +19,7 @@ $iniciales = function ($nombre) {
     return $ini !== '' ? $ini : '?';
 };
 ?>
-<link rel="stylesheet" href="/static/css/documento-form.css?v=8"/>
+<link rel="stylesheet" href="/static/css/documento-form.css?v=10"/>
 <script type="text/javascript" src="/static/js/documento-form.js?v=9"></script>
 <script type="text/javascript">
     var stat = 0;
@@ -117,7 +117,7 @@ $iniciales = function ($nombre) {
                             <input type="text" name="institucion_des" id="institucion_des" class="gd-completo" autocomplete="off" placeholder="Institución"/>
                         <?php endif; ?>
                     </div>
-                    <div class="gd-ayuda"><span>Escríbalo o elíjalo de la libreta de la derecha <a href="#" class="gd-otro-para"><i class="fa fa-user-plus"></i> Agregar otro destinatario</a></span><a href="#" class="gd-limpiar"><i class="fa fa-eraser"></i> Limpiar</a></div>
+                    <div class="gd-ayuda"><span><a href="#" class="gd-otro-para"><i class="fa fa-user-plus"></i> Agregar otro destinatario</a></span><a href="#" class="gd-limpiar" title="Limpiar"><i class="fa fa-eraser"></i> Limpiar</a></div>
                 </div>
             </div>
             <?php echo View::factory('documentos/para_form'); ?>

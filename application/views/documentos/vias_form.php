@@ -21,13 +21,12 @@ $fila = function ($i, $nombre, $cargo) {
             </div>
             <div class="gd-ayuda">
                 <span>
-                    <?php if ($i == 1): ?>Déjelo vacío si el documento va directo<?php endif; ?>
                     <a href="#" class="gd-otro-via"><i class="fa fa-user-plus"></i> Agregar otro VÍA</a>
                 </span>
                 <?php if ($i == 1): ?>
-                    <a href="#" class="gd-limpiar"><i class="fa fa-eraser"></i> Limpiar</a>
+                    <a href="#" class="gd-limpiar" title="Limpiar"><i class="fa fa-eraser"></i> Limpiar</a>
                 <?php else: ?>
-                    <a href="#" class="gd-limpiar gd-quitar"><i class="fa fa-trash-o"></i> Quitar</a>
+                    <a href="#" class="gd-limpiar gd-quitar" title="Quitar"><i class="fa fa-trash-o"></i> Quitar</a>
                 <?php endif; ?>
             </div>
         </div>

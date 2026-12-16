@@ -17,7 +17,7 @@ $fila = function ($i, $nombre, $cargo) {
             </div>
             <div class="gd-ayuda">
                 <span><a href="#" class="gd-otro-para"><i class="fa fa-user-plus"></i> Agregar otro destinatario</a></span>
-                <a href="#" class="gd-limpiar gd-quitar"><i class="fa fa-trash-o"></i> Quitar</a>
+                <a href="#" class="gd-limpiar gd-quitar" title="Quitar"><i class="fa fa-trash-o"></i> Quitar</a>
             </div>
         </div>
     </div>

@@ -17,7 +17,7 @@ $bloqueado = $envio['recibido'];
 // para derivar se exige al menos un archivo digital (salvo el usuario de despacho)
 $puede_derivar = $num_archivos > 0 || $user == '95';
 ?>
-<link rel="stylesheet" href="/static/css/documento-form.css?v=8"/>
+<link rel="stylesheet" href="/static/css/documento-form.css?v=10"/>
 <script type="text/javascript" src="/static/js/documento-form.js?v=9"></script>
 <script type="text/javascript">
     $(function () {
@@ -950,7 +950,7 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                                        value="<?php echo HTML::chars($documento->institucion_destinatario); ?>"/>
                             <?php endif; ?>
                         </div>
-                        <div class="gd-ayuda"><span>Escríbalo o elíjalo de la libreta <a href="#" class="gd-otro-para"><i class="fa fa-user-plus"></i> Agregar otro destinatario</a></span><a href="#" class="gd-limpiar"><i class="fa fa-eraser"></i> Limpiar</a></div>
+                        <div class="gd-ayuda"><span><a href="#" class="gd-otro-para"><i class="fa fa-user-plus"></i> Agregar otro destinatario</a></span><a href="#" class="gd-limpiar" title="Limpiar"><i class="fa fa-eraser"></i> Limpiar</a></div>
                     </div>
                 </div>
                 <?php echo View::factory('documentos/para_form')->set('paras', Paras::extra($documento)); ?>
