@@ -114,6 +114,55 @@ class Controller_Print extends Controller
         return array_values($grupos);
     }
 
+    /**
+     * Casilla "A:" de un proveido con varias personas: hasta 4 por fila (la oficial y 3 copias), separadas
+     * por "/". El nombre va en una linea (achicando la letra si hace falta) y el cargo debajo.
+     * Dibuja desde $y y devuelve el alto usado en mm (minimo 7, el de la casilla normal).
+     */
+    private function personas_proveido($pdf, $personas, $y)
+    {
+        $inicio = $y;
+        $ancho = 160 / min(4, count($personas));
+        foreach (array_chunk($personas, 4) as $n => $fila) {
+            $cargos = array();
+            $lineas = 1;
+            foreach ($fila as $k => $p) {
+                $pdf->SetFont('helvetica', 'B', 6);
+                $cargos[$k] = $this->partir_texto($pdf, utf8_decode($p['cargo']), $ancho - 6);
+                $lineas = max($lineas, count($cargos[$k]));
+            }
+            $alto = max(7, 3.8 + $lineas * 2.4 + 0.8);
+            foreach ($fila as $k => $p) {
+                $x = 49 + $k * $ancho;
+                if ($k > 0 || $n > 0) {
+                    $pdf->SetFont('helvetica', '', 18);
+                    $pdf->SetXY($x - 2, $y);
+                    $pdf->Cell(4, $alto, '/', 0, FALSE, 'C');
+                }
+                $texto = $k > 0 || $n > 0 ? $x + 3 : $x;
+                $nombre = utf8_decode(trim($p['nombre']));
+                for ($letra = 7; $letra > 5; $letra -= 0.25) {
+                    $pdf->SetFont('helvetica', '', $letra);
+                    if ($pdf->GetStringWidth($nombre) <= $ancho - 5) {
+                        break;
+                    }
+                }
+                while ($nombre != '' && $pdf->GetStringWidth($nombre) > $ancho - 4) {
+                    $nombre = substr($nombre, 0, -1);
+                }
+                $pdf->SetXY($texto, $y + 0.7);
+                $pdf->Cell($ancho - 3, 3, $nombre, 0, FALSE, 'L');
+                $pdf->SetFont('helvetica', 'B', 6);
+                foreach ($cargos[$k] as $i => $linea) {
+                    $pdf->SetXY($texto, $y + 3.8 + $i * 2.4);
+                    $pdf->Cell($ancho - 3, 2.4, $linea, 0, FALSE, 'L');
+                }
+            }
+            $y += $alto;
+        }
+        return $y - $inicio;
+    }
+
     public function action_hr()
     {
         $auth = Auth::instance();
@@ -316,19 +365,13 @@ $pdf->SetFontSize(10);
 
                     // [INICIO] SEGUIDO DEL PROVEIDO: MOSTRAR 'NOMBRE' Y 'CARGO'
                     if (count($p->personas) > 1) {
-                        $filas_p = $this->destinatarios_filas($pdf, $p->personas, 160);
-                        $alto_p = 0.5;
-                        foreach ($filas_p as $fila) {
-                            $alto_p += $fila['alto'];
-                        }
-                        $alto_p = max(7, $alto_p);
-                        $crece = $alto_p - 7;
                         $y_p = $pdf->GetY();
+                        $alto_p = $this->personas_proveido($pdf, $p->personas, $y_p);
+                        $crece = $alto_p - 7;
                         $pdf->Line(48, $y_p, 210, $y_p);
                         $pdf->Line(210, $y_p, 210, $y_p + $alto_p);
                         $pdf->Line(10, $y_p + $alto_p, 210, $y_p + $alto_p);
                         $pdf->Line(10, $y_p, 10, $y_p + $alto_p);
-                        $this->dibujar_personas($pdf, $filas_p, 49, $y_p + 0.5);
                         $pdf->SetXY(10, $y_p + $alto_p);
                     } else {
                         $pdf->SetFont('helvetica', '', 7);
