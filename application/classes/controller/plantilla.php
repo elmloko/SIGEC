@@ -111,11 +111,13 @@ class Controller_plantilla extends Controller {
             $TBS->MergeBlock('a', $data);
             // plantillas con VIA: el bloque [v.nombre] / [v.cargo] se repite por cada VIA
             if ($documento->nombre_via != '') {
-                $vias = array();
-                foreach (Vias::de($documento) as $v) {
-                    $vias[] = array('nombre' => utf8_decode($v['nombre']), 'cargo' => utf8_decode($v['cargo']));
-                }
-                $TBS->MergeBlock('v', $vias);
+                // el primer VIA lo llena el bloque de la plantilla; los demas van debajo, sin repetir "VIA:"
+                $vias = Vias::de($documento);
+                $TBS->Source = Paras::en_plantilla($TBS->Source, array_slice($vias, 1), 'v.nombre', 'v.cargo');
+                $TBS->MergeBlock('v', array(array(
+                    'nombre' => utf8_decode($documento->nombre_via),
+                    'cargo' => utf8_decode($documento->cargo_via),
+                )));
             }
 // Define the name of the output file
 // delete comments

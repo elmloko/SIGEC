@@ -88,7 +88,7 @@ RESTA2_FECHAS(s.fecha_recepcion,s.fecha_emision) AS dias_recepcion
 
     public function imprimir($nur) {
         $nur = SqlSafe::value($nur); // se pega en el SQL entre comillas
-        $sql = "SELECT d.id_tipo,d.hojas,d.codigo,d.nur,d.nombre_destinatario,d.cargo_destinatario,d.nombre_remitente,d.cargo_remitente,d.referencia,d.fecha_creacion,d.adjuntos,d.copias,d.institucion_destinatario,d.institucion_remitente
+        $sql = "SELECT d.id,d.id_tipo,d.hojas,d.codigo,d.nur,d.nombre_destinatario,d.cargo_destinatario,d.nombre_remitente,d.cargo_remitente,d.referencia,d.fecha_creacion,d.adjuntos,d.copias,d.institucion_destinatario,d.institucion_remitente
     ,d.cite_original, e.entidad,e.sigla,e.logo2,e.logo,e.sigla2,p.proceso FROM documentos d
     INNER JOIN users u ON u.id=d.id_user 
     INNER JOIN oficinas o ON o.id=u.id_oficina
@@ -108,7 +108,7 @@ RESTA2_FECHAS(s.fecha_recepcion,s.fecha_emision) AS dias_recepcion
         */
 
         $sql = "SELECT 
-                    nombre_receptor, cargo_receptor, proveido, accion
+                    nombre_receptor, cargo_receptor, proveido, accion, id_seguimiento, derivado_por
                 FROM
                     seguimiento
                 WHERE

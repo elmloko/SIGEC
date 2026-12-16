@@ -61,41 +61,67 @@ class Paras {
     }
 
     /**
-     * Agrega los destinatarios adicionales a la plantilla Word ya cargada: repite los parrafos que van
-     * desde [a.destinatario] hasta [a.cargod] (mas la linea en blanco siguiente) una vez por persona.
-     * Debe llamarse despues de LoadTemplate y antes de MergeBlock('a'). $xml es $TBS->Source.
+     * Agrega las personas adicionales ("A" o VIA) a la plantilla Word ya cargada, debajo de la primera y
+     * sin repetir el rotulo "A:" / "VIA:". Cada persona usa el formato de la linea del cargo (que ya esta
+     * alineada bajo el nombre) para sus dos lineas, seguidas de la linea en blanco de la plantilla.
+     * Debe llamarse despues de LoadTemplate y antes de MergeBlock. $xml es $TBS->Source;
+     * $campo_nombre / $campo_cargo son los campos de la plantilla, p. ej. 'a.destinatario' / 'a.cargod'.
      */
-    public static function en_plantilla($xml, $extra)
+    public static function en_plantilla($xml, $extra, $campo_nombre = 'a.destinatario', $campo_cargo = 'a.cargod')
     {
-        $a = strpos($xml, '[a.destinatario');
-        $b = strpos($xml, '[a.cargod');
+        $a = strpos($xml, '[' . $campo_nombre);
+        $b = strpos($xml, '[' . $campo_cargo);
         if (!$extra || $a === FALSE || $b === FALSE || $b < $a
-                || !preg_match_all('#<w:p[ >]#', substr($xml, 0, $a), $m, PREG_OFFSET_CAPTURE)) {
+                || !preg_match_all('#<w:p[ >]#', substr($xml, 0, $b), $m, PREG_OFFSET_CAPTURE)) {
             return $xml;
         }
         $ultimo = end($m[0]);
-        $inicio = $ultimo[1];
+        $inicio = $ultimo[1]; // parrafo del cargo
         $fin = strpos($xml, '</w:p>', $b) + 6;
-        $bloque = substr($xml, $inicio, $fin - $inicio);
+        $linea = substr($xml, $inicio, $fin - $inicio);
 
         // linea en blanco que separa del siguiente campo
+        $blanco = '';
         if (preg_match('#\G<w:p[ >](?:(?!</w:p>).)*</w:p>#s', $xml, $sig, 0, $fin)
                 && !preg_match('#<w:t[ >]|<w:drawing|<w:sectPr|\[#', $sig[0])) {
-            $bloque .= $sig[0];
-            $fin += strlen($sig[0]);
+            $blanco = $sig[0];
+            $fin += strlen($blanco);
         }
 
         // lo que no debe duplicarse: imagenes, marcadores, saltos de seccion, otros campos y sus rotulos
-        $molde = preg_replace('#<mc:AlternateContent>.*?</mc:AlternateContent>|<w:drawing>.*?</w:drawing>|<w:sectPr[ >].*?</w:sectPr>|<w:bookmark(Start|End)[^>]*/>#s', '', $bloque);
-        $molde = preg_replace('#\[a\.(?!destinatario|cargod)[^\]]*\]#', '', $molde);
-        $molde = preg_replace('#(<w:t(?: [^>]*)?>)([^<]*?)(FECHA|CITE)\s*:?#', '$1$2', $molde);
+        $linea = preg_replace('#<mc:AlternateContent>.*?</mc:AlternateContent>|<w:drawing>.*?</w:drawing>|<w:sectPr[ >].*?</w:sectPr>|<w:bookmark(Start|End)[^>]*/>#s', '', $linea);
+        $linea = preg_replace('#\[(?!' . preg_quote($campo_cargo, '#') . ')[a-z]\.[^\]]*\]#', '', $linea);
+        $linea = preg_replace('#(<w:t(?: [^>]*)?>)([^<]*?)(FECHA|CITE)\s*:?#', '$1$2', $linea);
+
+        // la linea del nombre es la del cargo, pero con la letra que tiene el nombre en la plantilla
+        $marca_cargo = '#\[' . preg_quote($campo_cargo, '#') . '[^\]]*\]#';
+        $letra = self::letra_de($xml, $a);
+        $linea_nombre = preg_replace_callback('#<w:r[ >](?:(?!</w:r>).)*</w:r>#s', function ($r) use ($campo_cargo, $letra) {
+            if (strpos($r[0], '[' . $campo_cargo) === FALSE) {
+                return $r[0];
+            }
+            $run = preg_replace('#<w:rPr>.*?</w:rPr>#s', '', $r[0]);
+            return preg_replace('#^<w:r(?: [^>]*)?>#', '$0' . addcslashes($letra, '\\$'), $run);
+        }, $linea);
 
         $copias = '';
         foreach ($extra as $p) {
-            $copias .= preg_replace(array('#\[a\.destinatario[^\]]*\]#', '#\[a\.cargod[^\]]*\]#'),
-                    array(self::para_xml($p['nombre']), self::para_xml($p['cargo'])), $molde);
+            $copias .= preg_replace($marca_cargo, self::para_xml($p['nombre']), $linea_nombre)
+                    . preg_replace($marca_cargo, self::para_xml($p['cargo']), $linea)
+                    . $blanco;
         }
         return substr($xml, 0, $fin) . $copias . substr($xml, $fin);
+    }
+
+    // propiedades de letra (<w:rPr>) del tramo de texto que esta en la posicion $pos
+    private static function letra_de($xml, $pos)
+    {
+        $antes = substr($xml, 0, $pos);
+        if (!preg_match_all('#<w:r[ >]#', $antes, $m, PREG_OFFSET_CAPTURE)) {
+            return '';
+        }
+        $ultimo = end($m[0]);
+        return preg_match('#<w:rPr>.*?</w:rPr>#s', substr($antes, $ultimo[1]), $rpr) ? $rpr[0] : '';
     }
 
     private static function para_xml($texto)

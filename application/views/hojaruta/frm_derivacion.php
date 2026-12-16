@@ -888,6 +888,10 @@ $ya_oficial = DB::query(Database::SELECT, 'SELECT COUNT(*) AS n FROM seguimiento
             <small>Dirigido a</small>
             <b><?php echo HTML::chars($documento->nombre_destinatario); ?></b>
             <span><?php echo HTML::chars($documento->cargo_destinatario); ?></span>
+            <?php foreach (Paras::extra($documento) as $p): ?>
+                <b><?php echo HTML::chars($p['nombre']); ?></b>
+                <span><?php echo HTML::chars($p['cargo']); ?></span>
+            <?php endforeach; ?>
         </div>
         <div class="dr-archivos">
             <small>Archivo digital</small>

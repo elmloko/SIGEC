@@ -13,6 +13,107 @@ class Controller_Print extends Controller
         }
     }
 
+    /**
+     * Reparte las personas de "A" en filas de hasta 3 columnas y parte en lineas el nombre y el cargo
+     * que no entren en su columna. Cada fila: array('personas' => .., 'ancho' => .., 'alto' => mm).
+     */
+    private function destinatarios_filas($pdf, $personas, $total = 175)
+    {
+        $filas = array();
+        $ancho = $total / min(3, count($personas));
+        foreach (array_chunk($personas, 3) as $grupo) {
+            $lineas_nombre = 1;
+            $lineas_cargo = 1;
+            foreach ($grupo as $k => $p) {
+                $pdf->SetFont('helvetica', '', 8);
+                $grupo[$k]['nombre'] = $this->partir_texto($pdf, utf8_decode($p['nombre']), $ancho - 6);
+                $pdf->SetFont('helvetica', 'B', 7.5);
+                $grupo[$k]['cargo'] = $this->partir_texto($pdf, utf8_decode($p['cargo']), $ancho - 6);
+                $lineas_nombre = max($lineas_nombre, count($grupo[$k]['nombre']));
+                $lineas_cargo = max($lineas_cargo, count($grupo[$k]['cargo']));
+            }
+            $filas[] = array('personas' => $grupo, 'ancho' => $ancho, 'lineas_nombre' => $lineas_nombre,
+                'alto' => ($lineas_nombre + $lineas_cargo) * 3.2 + 1.5);
+        }
+        return $filas;
+    }
+
+    private function partir_texto($pdf, $texto, $ancho)
+    {
+        $lineas = array('');
+        foreach (preg_split('/\s+/', trim($texto)) as $palabra) {
+            $i = count($lineas) - 1;
+            $junto = ltrim($lineas[$i] . ' ' . $palabra);
+            if ($lineas[$i] == '' || $pdf->GetStringWidth($junto) <= $ancho) {
+                $lineas[$i] = $junto;
+            } else {
+                $lineas[] = $palabra;
+            }
+        }
+        return $lineas;
+    }
+
+    /**
+     * Recuadro DESTINATARIO de la hoja de ruta con varias personas, con un solo rotulo:
+     * Primera persona  /  Segunda persona
+     * CARGO            /  CARGO
+     */
+    private function destinatarios_hr($pdf, $filas, $alto)
+    {
+        $pdf->Line(10, 49, 210, 49);
+        $pdf->Line(10, 49, 10, 49 + $alto);
+        $pdf->Line(210, 49, 210, 49 + $alto);
+        $pdf->SetXY(10, 49);
+        $pdf->SetFont('helvetica', '', 8);
+        $pdf->Cell(25, 10, 'DESTINATARIO:', 0, FALSE, 'L');
+        $this->dibujar_personas($pdf, $filas, 35, 50);
+        $pdf->SetFont('helvetica', '', 9);
+    }
+
+    // personas en columnas (nombre arriba, cargo abajo) separadas por una "/" grande
+    private function dibujar_personas($pdf, $filas, $x0, $y)
+    {
+        foreach ($filas as $n => $fila) {
+            foreach ($fila['personas'] as $k => $p) {
+                $x = $x0 + $k * $fila['ancho'];
+                $cargo_y = $y + $fila['lineas_nombre'] * 3.2;
+                $sangria = 0;
+                if ($k > 0 || $n > 0) {
+                    $pdf->SetFont('helvetica', '', 22);
+                    $pdf->SetXY($x - 1, $y);
+                    $pdf->Cell(5, 6.4, '/', 0, FALSE, 'C');
+                    $sangria = 5;
+                }
+                foreach (array(array('', 8, $p['nombre'], $y), array('B', 7.5, $p['cargo'], $cargo_y)) as $t) {
+                    $pdf->SetFont('helvetica', $t[0], $t[1]);
+                    foreach ($t[2] as $i => $linea) {
+                        $pdf->SetXY($x + $sangria, $t[3] + $i * 3.2);
+                        $pdf->Cell($fila['ancho'] - $sangria, 3.2, $linea, 0, FALSE, 'L');
+                    }
+                }
+            }
+            $y += $fila['alto'];
+        }
+    }
+
+    /**
+     * Junta en un solo recuadro de proveido las derivaciones del mismo paso, hechas por la misma persona,
+     * con la misma accion y el mismo texto (p. ej. la oficial y sus copias).
+     */
+    private function agrupar_proveidos($proveidos)
+    {
+        $grupos = array();
+        foreach ($proveidos as $p) {
+            $clave = $p->id_seguimiento . '|' . $p->derivado_por . '|' . $p->accion . '|' . trim($p->proveido);
+            if (!isset($grupos[$clave])) {
+                $grupos[$clave] = clone $p;
+                $grupos[$clave]->personas = array();
+            }
+            $grupos[$clave]->personas[] = array('nombre' => $p->nombre_receptor, 'cargo' => $p->cargo_receptor);
+        }
+        return array_values($grupos);
+    }
+
     public function action_hr()
     {
         $auth = Auth::instance();
@@ -132,7 +233,24 @@ class Controller_Print extends Controller
                 $pdf->Cell(140, 3, utf8_decode($rs->cargo_remitente), 0, FALSE, 'L');
                 $pdf->SetFont('helvetica', '', 9);
                 //DETINATARIO
-                if (strlen(trim($rs->cargo_destinatario)) == 0) {
+                // con varias personas en "A" van una al lado de otra (nombre arriba, cargo abajo) separadas por "/"
+                $extra_a = Paras::extra($rs);
+                $filas_a = array();
+                $baja = 0;
+                if ($extra_a) {
+                    $filas_a = $this->destinatarios_filas($pdf, array_merge(array(array(
+                        'nombre' => $rs->nombre_destinatario, 'cargo' => $rs->cargo_destinatario)), $extra_a));
+                    foreach ($filas_a as $fila) {
+                        $baja += $fila['alto'];
+                    }
+                    $baja = max(0, $baja + 1 - 10); // lo que crece respecto del recuadro normal (10 mm)
+                }
+                // lo que baja se le quita a los 3 recuadros de proveido de la primera hoja, para que sigan entrando
+                $menos = array(1 => (int) ceil($baja / 3), 2 => (int) ceil(($baja - ceil($baja / 3)) / 2));
+                $menos[3] = $baja - $menos[1] - $menos[2];
+                if ($extra_a) {
+                    $this->destinatarios_hr($pdf, $filas_a, 10 + $baja);
+                } elseif (strlen(trim($rs->cargo_destinatario)) == 0) {
                     $pdf->SetXY(10, 49);
                     $pdf->SetFont('helvetica', '', 7);
                     $pdf->Cell(25, 10, 'DESTINATARIO:', 'TL', FALSE, 'L');
@@ -154,8 +272,8 @@ class Controller_Print extends Controller
                 //proceso
                 //fecha
 
-                $pdf->SetXY(10, 59);
-                $pdf->SetFontSize(8);
+                $pdf->SetXY(10, 59 + $baja);
+                $pdf->SetFont('helvetica', '', 8);
                 $pdf->Cell(25, 10, 'REFERENCIA:', 'LT', FALSE, 'L');
                 $pdf->SetFont('helvetica', '', 7);
                 if (strlen($rs->referencia) > 121) {
@@ -180,39 +298,49 @@ class Controller_Print extends Controller
                 $pdf->Cell(20, 5, 'HOJAS : ' . $rs->hojas, 1, FALSE, 'L');
                 $pdf->Ln(10);
                 //primera pagina
-                $pdf->SetXY(10, 70);
+                $pdf->SetXY(10, 70 + $baja);
                 $t = 0;
-                $proveidos = $modelo->proveidos($nur);
+                $proveidos = $this->agrupar_proveidos($modelo->proveidos($nur));
 
                 $nro_proveido = 0;
                 foreach ($proveidos as $p) {
                     $nro_proveido++;
 
                     $pdf->Ln(5);
-                    $pdf->SetFontSize(10);
+$pdf->SetFontSize(10);
                     $pdf->SetFillColor(240, 245, 255);
                     $pdf->Cell(30, 7, utf8_decode('Proveido Nº: ' . $nro_proveido), 1, FALSE, 'L', true);
                     $pdf->Cell(8, 7, 'A:', 1, FALSE, 'L', true);
                     $pdf->SetFillColor(0);
-                    $receptor = utf8_decode($p->nombre_receptor);
-                    $cargo_del_receptor = utf8_decode($p->cargo_receptor);
-
-                    // Cuando seleccionamos imprimir 'sin proveido'
-                    //if ($pro == 0) {
-                    //    $receptor = "";
-                    //    $cargo_del_receptor = "";
-                    //}
+                    $crece = 0; // mm que crece la cabecera con varias personas (se le quitan al sello)
 
                     // [INICIO] SEGUIDO DEL PROVEIDO: MOSTRAR 'NOMBRE' Y 'CARGO'
+                    if (count($p->personas) > 1) {
+                        $filas_p = $this->destinatarios_filas($pdf, $p->personas, 160);
+                        $alto_p = 0.5;
+                        foreach ($filas_p as $fila) {
+                            $alto_p += $fila['alto'];
+                        }
+                        $alto_p = max(7, $alto_p);
+                        $crece = $alto_p - 7;
+                        $y_p = $pdf->GetY();
+                        $pdf->Line(48, $y_p, 210, $y_p);
+                        $pdf->Line(210, $y_p, 210, $y_p + $alto_p);
+                        $pdf->Line(10, $y_p + $alto_p, 210, $y_p + $alto_p);
+                        $pdf->Line(10, $y_p, 10, $y_p + $alto_p);
+                        $this->dibujar_personas($pdf, $filas_p, 49, $y_p + 0.5);
+                        $pdf->SetXY(10, $y_p + $alto_p);
+                    } else {
+                        $pdf->SetFont('helvetica', '', 7);
+                        $pdf->Cell(162, 4, utf8_decode($p->nombre_receptor), 'TR', FALSE, 'L');
+                        $pdf->Ln(3);
+                        $pdf->SetFont('helvetica', 'B', 7);
+                        $pdf->Cell(38, 4, '', 0, FALSE, 'L');
+                        $pdf->Cell(162, 4, utf8_decode($p->cargo_receptor), 'RB', FALSE, 'L');
+                        $pdf->SetFont('helvetica', '', 7);
+                        $pdf->ln();
+                    }
                     $pdf->SetFont('helvetica', '', 7);
-                    $pdf->Cell(162, 4, $receptor, 'TR', FALSE, 'L');
-                    $pdf->Ln(3);
-                    $pdf->SetFont('helvetica', 'B', 7);
-                    $pdf->Cell(38, 4, '', 0, FALSE, 'L');
-                    $pdf->Cell(162, 4, $cargo_del_receptor, 'RB', FALSE, 'L');
-
-                    $pdf->SetFont('helvetica', '', 7);
-                    $pdf->ln();
                     $pdf->SetFontSize(5);
                     $pdf->SetFillColor(240, 245, 255);
                     $pdf->Cell(200, 1, '', 'RL', FALSE);
@@ -236,6 +364,7 @@ class Controller_Print extends Controller
                     $pdf->Ln();
                     $pdf->Cell(200, 1, '', 'BRL', FALSE);
                     $pdf->Ln(1);
+                    $alto_sello = max(15, 38 - Arr::get($menos, $nro_proveido, 0) - $crece); // mas bajo si "A" tiene varias personas
                     $pa = $pdf->GetY();
                     //proveido
                     $pdf->SetFontSize(8);
@@ -248,12 +377,12 @@ class Controller_Print extends Controller
                     $pdf->MultiCell(144, 5, $proveido, 'RL', 'L');
                     $pdf->SetXY(10, $pa);
                     $pdf->SetFontSize(10);
-                    $pdf->Cell(144, 38, '', 'RL', FALSE, 'L');
+                    $pdf->Cell(144, $alto_sello, '', 'RL', FALSE, 'L');
                     $pdf->SetTextColor(230, 230, 230);
                     $pdf->SetFontSize(20);
-                    $pdf->Cell(56, 38, 'Sello Recibido', 1, FALSE, 'C');
+                    $pdf->Cell(56, $alto_sello, 'Sello Recibido', 1, FALSE, 'C');
                     $pdf->SetTextColor(0);
-                    $pdf->Ln(38);
+                    $pdf->Ln($alto_sello);
                     $pdf->SetFillColor(240, 245, 255);
 
                     $pdf->SetFontSize(10);
@@ -362,18 +491,19 @@ class Controller_Print extends Controller
                     $pdf->Ln();
                     $pdf->Cell(200, 1, '', 'BRL', FALSE);
                     $pdf->Ln(1);
+                    $alto_sello = 38 - Arr::get($menos, $i, 0); // mas bajo si "A" tiene varias personas
                     $pa = $pdf->GetY();
                     //proveido
                     $pdf->SetFontSize(8);
                     $pdf->MultiCell(144, 5, utf8_decode(''), 'RL', 'L');
                     $pdf->SetXY(10, $pa);
                     $pdf->SetFontSize(10);
-                    $pdf->Cell(144, 38, '', 'RL', FALSE, 'L');
+                    $pdf->Cell(144, $alto_sello, '', 'RL', FALSE, 'L');
                     $pdf->SetTextColor(230, 230, 230);
                     $pdf->SetFontSize(20);
-                    $pdf->Cell(56, 38, 'Sello Recibido', 1, FALSE, 'C');
+                    $pdf->Cell(56, $alto_sello, 'Sello Recibido', 1, FALSE, 'C');
                     $pdf->SetTextColor(0);
-                    $pdf->Ln(38);
+                    $pdf->Ln($alto_sello);
                     $pdf->SetFillColor(240, 245, 255);
 
                     $pdf->SetFontSize(10);
@@ -425,18 +555,19 @@ class Controller_Print extends Controller
                     $pdf->Ln();
                     $pdf->Cell(200, 1, '', 'BRL', FALSE);
                     $pdf->Ln(1);
+                    $alto_sello = 38 - Arr::get($menos, $i, 0); // mas bajo si "A" tiene varias personas
                     $pa = $pdf->GetY();
                     //proveido
                     $pdf->SetFontSize(8);
                     $pdf->MultiCell(144, 5, utf8_decode(''), 'RL', 'L');
                     $pdf->SetXY(10, $pa);
                     $pdf->SetFontSize(10);
-                    $pdf->Cell(144, 38, '', 'RL', FALSE, 'L');
+                    $pdf->Cell(144, $alto_sello, '', 'RL', FALSE, 'L');
                     $pdf->SetTextColor(230, 230, 230);
                     $pdf->SetFontSize(20);
-                    $pdf->Cell(56, 38, 'Sello Recibido', 1, FALSE, 'C');
+                    $pdf->Cell(56, $alto_sello, 'Sello Recibido', 1, FALSE, 'C');
                     $pdf->SetTextColor(0);
-                    $pdf->Ln(38);
+                    $pdf->Ln($alto_sello);
                     $pdf->SetFillColor(240, 245, 255);
 
                     $pdf->SetFontSize(10);
@@ -738,7 +869,8 @@ class Controller_Print extends Controller
         $pdf->SetFont('Arial', 'B', 11);
         $referencia = $pdf->t($documento->referencia != '' ? $documento->referencia : 'Sin referencia');
         $alto_ref = $pdf->alto_texto($ancho - 8, 5.2, $referencia);
-        $alto_caja = 8 + $alto_ref + 24;
+        $extra_a = Paras::extra($documento);
+        $alto_caja = 8 + $alto_ref + 24 + count($extra_a) * 4.5;
         $pdf->color_linea(Pdf_Seguimiento::$borde);
         $pdf->SetLineWidth(0.25);
         $pdf->RoundedRect($m, $y, $ancho, $alto_caja, 2.5, 'D');
@@ -785,6 +917,18 @@ class Controller_Print extends Controller
             $pdf->color_texto(Pdf_Seguimiento::$gris);
             $pdf->SetXY($m + 4 + $i * 2 * $col + $pdf->GetStringWidth($pdf->t($p[1])) * 8.5 / 7.5 + 4, $yc + 3.8);
             $pdf->Cell(2 * $col - 3, 4.5, $pdf->t($p[2]), 0, 0);
+        }
+        // "A" con varias personas: las demas debajo de la primera, con su cargo
+        foreach ($extra_a as $k => $p) {
+            $x = $m + 4 + 2 * $col;
+            $pdf->SetXY($x, $yc + 8 + $k * 4.5);
+            $pdf->SetFont('Arial', 'B', 8.5);
+            $pdf->color_texto(Pdf_Seguimiento::$texto);
+            $nombre = $pdf->t($p['nombre']);
+            $pdf->Cell($pdf->GetStringWidth($nombre) + 3, 4.5, $nombre, 0, 0);
+            $pdf->SetFont('Arial', '', 7.5);
+            $pdf->color_texto(Pdf_Seguimiento::$gris);
+            $pdf->Cell(0, 4.5, $pdf->t($p['cargo']), 0, 0);
         }
         $pdf->SetY($y + $alto_caja + 5);
 
