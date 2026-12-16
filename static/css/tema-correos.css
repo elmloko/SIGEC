@@ -1311,3 +1311,60 @@ a.el-nur .md {
     font-size: 14px;
     line-height: 1;
 }
+
+/* consejos de ayuda (formulario de documento y derivacion) */
+.gd-consejo {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 5px 0 0;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1.4;
+    text-align: left;
+    color: #56657a;
+}
+.gd-consejo .fa {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    font-size: 13px;
+    color: #D99A00;
+}
+.gd-ayuda > span:first-child {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    min-width: 0;
+}
+.gd-ayuda .gd-consejo {
+    margin: 0;
+}
+.gd-anexos label small {
+    font-size: 11px;
+    font-weight: normal;
+    text-transform: none;
+    color: #8a94a3;
+}
+.gd-siguiente {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 22px 0;
+    padding: 7px 12px;
+    border-left: 4px solid var(--correos-amarillo, #FECB34);
+    border-radius: 8px;
+    background: var(--correos-amarillo-suave, #FFF7DD);
+    font-size: 12.5px;
+    color: #5c4a10;
+}
+.gd-siguiente .fa {
+    font-size: 15px;
+    color: #D99A00;
+}
+/* en A y VIA el consejo va debajo del boton */
+.gd-par + .gd-ayuda .gd-consejo {
+    flex: 0 0 100%;
+}

@@ -17,7 +17,7 @@ $bloqueado = $envio['recibido'];
 // para derivar se exige al menos un archivo digital (salvo el usuario de despacho)
 $puede_derivar = $num_archivos > 0 || $user == '95';
 ?>
-<link rel="stylesheet" href="/static/css/documento-form.css?v=10"/>
+<link rel="stylesheet" href="/static/css/documento-form.css?v=11"/>
 <script type="text/javascript" src="/static/js/documento-form.js?v=9"></script>
 <script type="text/javascript">
     $(function () {
@@ -932,6 +932,21 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                 </div>
             <?php endif; ?>
 
+            <?php if (!$bloqueado && !$derivado): ?>
+                <div class="gd-siguiente">
+                    <i class="fa fa-lightbulb-o"></i>
+                    <span><b>Siguiente:</b>
+                    <?php if ($num_archivos == 0): ?>
+                        guarde los cambios, redacte en la <b>Plantilla Word</b>, fírmelo y <b>suba el PDF</b> para poder derivar.
+                    <?php elseif ($documento->nur == ''): ?>
+                        asigne una <b>hoja de ruta</b> para poder derivar.
+                    <?php else: ?>
+                        revise el PDF y pulse <b>Derivar</b>.
+                    <?php endif; ?>
+                    </span>
+                </div>
+            <?php endif; ?>
+
             <!-- encabezado del documento, en el mismo orden que el impreso -->
             <div class="gd-hoja">
                 <?php echo Form::hidden('id_doc', $documento->id); ?>
@@ -950,7 +965,7 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                                        value="<?php echo HTML::chars($documento->institucion_destinatario); ?>"/>
                             <?php endif; ?>
                         </div>
-                        <div class="gd-ayuda"><span><a href="#" class="gd-otro-para"><i class="fa fa-user-plus"></i> Agregar otro destinatario</a></span><a href="#" class="gd-limpiar" title="Limpiar"><i class="fa fa-eraser"></i> Limpiar</a></div>
+                        <div class="gd-ayuda"><span><a href="#" class="gd-otro-para"><i class="fa fa-user-plus"></i> Agregar otro destinatario</a> <em class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Elíjalo de la libreta o escriba el nombre. Puede agregar varias personas.</span></em></span><a href="#" class="gd-limpiar" title="Limpiar"><i class="fa fa-eraser"></i> Limpiar</a></div>
                     </div>
                 </div>
                 <?php echo View::factory('documentos/para_form')->set('paras', Paras::extra($documento)); ?>
@@ -989,7 +1004,7 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                     <div>
                         <textarea name="referencia" id="referencia" class="required" maxlength="255" title="Escriba la referencia del documento"
                                   placeholder="Asunto del documento"><?php echo HTML::chars($documento->referencia); ?></textarea>
-                        <div class="gd-ayuda"><span>Asunto que se verá en la bandeja y en la hoja de ruta</span><span><span id="gd-ref-contador">0</span> caracteres</span></div>
+                        <div class="gd-ayuda"><span><em class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Resuma el asunto: así se verá en la bandeja y en la hoja de ruta.</span></em></span><span><span id="gd-ref-contador">0</span> caracteres</span></div>
                     </div>
                 </div>
             </div>
@@ -999,7 +1014,7 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
             <!-- anexos -->
             <div class="gd-anexos">
                 <div>
-                    <label for="adjuntos">Adjunto</label>
+                    <label for="adjuntos">Adjunto <small>qué acompaña</small></label>
                     <!-- lista de sugerencias: se elige una o se escribe otra -->
                     <?php echo Form::input('adjuntos', $documento->adjuntos, array('id' => 'adjuntos', 'list' => 'adjuntos-opciones', 'autocomplete' => 'off', 'placeholder' => 'Elija o escriba', 'title' => 'Elija una opción o escriba otra')); ?>
                     <datalist id="adjuntos-opciones">
@@ -1009,11 +1024,11 @@ $puede_derivar = $num_archivos > 0 || $user == '95';
                     </datalist>
                 </div>
                 <div>
-                    <label for="hojas">Hojas <span class="gd-req">*</span></label>
+                    <label for="hojas">Hojas <span class="gd-req">*</span> <small>total</small></label>
                     <?php echo Form::input('hojas', (int) $documento->hojas > 0 ? $documento->hojas : 1, array('id' => 'hojas', 'class' => 'required', 'title' => 'La casilla está vacía o ingrese número > 0', 'type' => 'number', 'min' => '1')); ?>
                 </div>
                 <div>
-                    <label for="copias">Con copia a</label>
+                    <label for="copias">Con copia a <small>sale impreso como c.c.</small></label>
                     <?php echo Form::input('copias', $documento->copias, array('id' => 'copias', 'autocomplete' => 'off', 'placeholder' => 'Opcional')); ?>
                 </div>
             </div>

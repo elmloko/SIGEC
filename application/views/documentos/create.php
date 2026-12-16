@@ -19,7 +19,7 @@ $iniciales = function ($nombre) {
     return $ini !== '' ? $ini : '?';
 };
 ?>
-<link rel="stylesheet" href="/static/css/documento-form.css?v=10"/>
+<link rel="stylesheet" href="/static/css/documento-form.css?v=11"/>
 <script type="text/javascript" src="/static/js/documento-form.js?v=9"></script>
 <script type="text/javascript">
     var stat = 0;
@@ -117,7 +117,7 @@ $iniciales = function ($nombre) {
                             <input type="text" name="institucion_des" id="institucion_des" class="gd-completo" autocomplete="off" placeholder="Institución"/>
                         <?php endif; ?>
                     </div>
-                    <div class="gd-ayuda"><span><a href="#" class="gd-otro-para"><i class="fa fa-user-plus"></i> Agregar otro destinatario</a></span><a href="#" class="gd-limpiar" title="Limpiar"><i class="fa fa-eraser"></i> Limpiar</a></div>
+                    <div class="gd-ayuda"><span><a href="#" class="gd-otro-para"><i class="fa fa-user-plus"></i> Agregar otro destinatario</a> <em class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Elíjalo de la libreta o escriba el nombre. Puede agregar varias personas.</span></em></span><a href="#" class="gd-limpiar" title="Limpiar"><i class="fa fa-eraser"></i> Limpiar</a></div>
                 </div>
             </div>
             <?php echo View::factory('documentos/para_form'); ?>
@@ -156,7 +156,7 @@ $iniciales = function ($nombre) {
                 <div>
                     <textarea name="referencia" id="referencia" class="required" maxlength="255" title="Escriba la referencia del documento"
                               placeholder="Asunto del documento, por ejemplo: Solicitud de mantenimiento de equipos"></textarea>
-                    <div class="gd-ayuda"><span>Asunto que se verá en la bandeja y en la hoja de ruta</span><span><span id="gd-ref-contador">0</span> caracteres</span></div>
+                    <div class="gd-ayuda"><span><em class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Resuma el asunto: así se verá en la bandeja y en la hoja de ruta.</span></em></span><span><span id="gd-ref-contador">0</span> caracteres</span></div>
                 </div>
             </div>
         </div>
@@ -164,7 +164,7 @@ $iniciales = function ($nombre) {
         <!-- anexos -->
         <div class="gd-anexos">
             <div>
-                <label for="adjuntos">Adjunto</label>
+                <label for="adjuntos">Adjunto <small>qué acompaña</small></label>
                 <!-- lista de sugerencias: se elige una o se escribe otra -->
                 <?php echo Form::input('adjuntos', 'Folder', array('id' => 'adjuntos', 'list' => 'adjuntos-opciones', 'autocomplete' => 'off', 'placeholder' => 'Elija o escriba', 'title' => 'Elija una opción o escriba otra')); ?>
                 <datalist id="adjuntos-opciones">
@@ -174,11 +174,11 @@ $iniciales = function ($nombre) {
                 </datalist>
             </div>
             <div>
-                <label for="hojas">Hojas <span class="gd-req">*</span></label>
+                <label for="hojas">Hojas <span class="gd-req">*</span> <small>total</small></label>
                 <?php echo Form::input('hojas', '1', array('id' => 'hojas', 'class' => 'required', 'title' => 'La casilla está vacía o ingrese número > 0', 'type' => 'number', 'min' => '1')); ?>
             </div>
             <div>
-                <label for="copias">Con copia a</label>
+                <label for="copias">Con copia a <small>sale impreso como c.c.</small></label>
                 <?php echo Form::input('copias', '', array('id' => 'copias', 'autocomplete' => 'off', 'placeholder' => 'Opcional')); ?>
             </div>
         </div>

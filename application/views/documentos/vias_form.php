@@ -22,6 +22,7 @@ $fila = function ($i, $nombre, $cargo) {
             <div class="gd-ayuda">
                 <span>
                     <a href="#" class="gd-otro-via"><i class="fa fa-user-plus"></i> Agregar otro VÍA</a>
+                    <?php if ($i == 1): ?><em class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Autoridades intermedias de cargo superior, que dan instrucción. Vacío si va directo.</span></em><?php endif; ?>
                 </span>
                 <?php if ($i == 1): ?>
                     <a href="#" class="gd-limpiar" title="Limpiar"><i class="fa fa-eraser"></i> Limpiar</a>

@@ -976,17 +976,22 @@ $ya_oficial = DB::query(Database::SELECT, 'SELECT COUNT(*) AS n FROM seguimiento
                             </label>
                             <ul id="destino-sugerencias"></ul>
                         </div>
+                        <div>
+                            <div class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Escriba parte del nombre o del cargo y elija de la lista.</span></div>
+                        </div>
                     </div>
                     <div class="dr-campo" <?php echo $es_ventanilla ? 'style="display:none"' : ''; ?>>
                         <label class="dr-label">Prioridad</label>
                         <label class="dr-urgente" id="dr-urgente">
                             <input type="checkbox" value="1" id="checkbox_urgente"/> <i class="fa fa-bolt"></i> Urgente
                         </label>
+                        <div class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Solo si requiere atención inmediata.</span></div>
                     </div>
 
                     <div class="dr-campo">
                         <label class="dr-label" for="accion">Acción <span class="dr-req">*</span></label>
                         <?php echo Form::select('accion', $acciones, Arr::get($_POST, 'accion', NULL), array('class' => 'required', 'id' => 'accion')); ?>
+                        <div class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Qué debe hacer quien la recibe.</span></div>
                     </div>
                     <div class="dr-campo" id="contenedor_calendario" <?php echo (!$es_ventanilla && $usuarioPuedePonerPlazo) ? '' : 'style="display:none"'; ?>>
                         <label class="dr-label" for="fecha">Fecha máxima de respuesta <span class="dr-req">*</span></label>
@@ -994,12 +999,14 @@ $ya_oficial = DB::query(Database::SELECT, 'SELECT COUNT(*) AS n FROM seguimiento
                             <input id="fecha" type="text" name="fecha" autocomplete="off" placeholder="dd/mm/aaaa"
                                    title="Fecha máxima de respuesta en caso de solicitar un informe o nota interna"/>
                         </div>
+                        <div class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Plazo límite para que le respondan.</span></div>
                     </div>
 
                     <div class="dr-campo dr-completo" <?php echo $es_ventanilla ? 'style="display:none"' : ''; ?>>
                         <label class="dr-label" for="proveido">Proveído <span class="dr-req">*</span></label>
                         <?php echo Form::textarea('proveido', Arr::get($_POST, 'proveido', ''), array('rows' => 3, 'class' => 'required', 'id' => 'proveido', 'placeholder' => 'Instrucción para quien recibe, por ejemplo: Para su conocimiento y fines consiguientes.')); ?>
-                        <div class="dr-ayuda"><span>Frases frecuentes (clic para usar):</span><span><span id="dr-prov-contador">0</span> caracteres</span></div>
+                        <div class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Escriba una instrucción clara y breve, o use una frase frecuente con un clic.</span></div>
+                        <div class="dr-ayuda"><span>Frases frecuentes:</span><span><span id="dr-prov-contador">0</span> caracteres</span></div>
                         <div class="dr-frases">
                             <?php foreach (array('Para su conocimiento y fines consiguientes.', 'Favor atender.', 'Favor revisar y emitir informe.', 'Para su consideración.', 'Para su VoBo.', 'Para su archivo.') as $frase): ?>
                                 <button type="button" class="dr-frase"><?php echo HTML::chars($frase); ?></button>
@@ -1051,6 +1058,7 @@ $ya_oficial = DB::query(Database::SELECT, 'SELECT COUNT(*) AS n FROM seguimiento
             <a href="/bandeja" class="btn btn-primary" id="dr-terminar"><i class="fa fa-check"></i> Terminar y volver a la bandeja</a>
             <a href="/route/trace/?hr=<?php echo urlencode($documento->nur); ?>" class="btn btn-default-bright" id="dr-ver-seg"><i class="fa fa-map-marker"></i> Ver seguimiento</a>
             <p id="dr-pie-texto">Cuando termine de agregar destinatarios, pulse <b>Terminar</b>.</p>
+            <div class="gd-consejo"><i class="fa fa-lightbulb-o"></i> <span>Si se equivoca, cancele con ✕ mientras la persona no la haya recibido.</span></div>
         </div>
     </div>
 </div>
